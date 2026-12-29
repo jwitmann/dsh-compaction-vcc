@@ -60,7 +60,7 @@ function completeCodePointAtEnd(text) {
 function completeCodePointAtStart(text) {
   return isLowSurrogate(text.charCodeAt(0)) ? text.slice(1) : text;
 }
-const ANSI_RE = /\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])/g;
+const ANSI_RE = /\x1B(?:\][\s\S]*?(?:\x07|\x1B\\)|\[[0-?]*[ -/]*[@-~]|[@-Z\\-_])/g;
 const CTRL_RE = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/g;
 
 /**
