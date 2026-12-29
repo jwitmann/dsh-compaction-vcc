@@ -230,12 +230,28 @@ export function resolveRecallReference(session, type, id) {
  * events render as a labeled data dump. The total output is bounded by
  * `config.maxRecallTokens`; a cut appends a provenance marker and remaining
  * requested seqs are accounted in `skipped`.
+ *
+ * With neither `windowOptions.query` nor `windowOptions.offset` set, behavior is
+ * byte-identical to legacy recall. When either is set, each message projects
+ * once and returns an exact character slice of its projected text
+ * (`projectMessageText(message)` for message events, `JSON.stringify` for
+ * log-only events; UTF-16 code-unit offsets excluding the header) around the
+ * first literal case-insensitive `query` match at/after `offset` and/or starting
+ * at `offset`, followed by a `[window: ...; next offset=...]` receipt. Slices
+ * are pre-fitted so `truncateTokens` never cuts or rstrip-trims them: reported
+ * `chars A-B` and `next offset` always match the exact emitted characters.
+ * `seqs`/`recalled` count only entries that emitted source text; budget-stopped
+ * requests set `skipped` and `truncated` instead of emitting stalled offsets.
  * @param session - session-shaped value with `events` and `deriveEventMessage`.
  * @param selections - parsed inclusive ranges.
  * @param config - `{ maxRecallTokens }`.
+ * @param windowOptions - optional `{ query?: string, offset?: number }`.
  * @returns `{ text, entries, seqs, recalled, missing, skipped, truncated, tokens }`.
  */
-export function recallSession(session, selections, config) {
+export function recallSession(session, selections, config, windowOptions) {
+  const hasSeek = windowOptions !== undefined && windowOptions !== null
+    && (windowOptions.query !== undefined || windowOptions.offset !== undefined);
+  if (hasSeek) return recallSessionSeek(session, selections, config, windowOptions);
   const maxRecallTokens = config.maxRecallTokens;
   const requested = expandSelections(selections);
   const entries = [];
@@ -280,4 +296,220 @@ export function recallSession(session, selections, config) {
     truncated,
     tokens: entries.reduce((total, entry) => total + estimateEntryTokens(entry.text), 0)
   };
+}
+
+/** Longest literal `query` accepted by recall seek mode (UTF-16 code units). */
+export const MAX_RECALL_QUERY_CHARS = 500;
+/** Target character span of one seek-mode window slice. */
+export const SEEK_WINDOW_CHARS = 720;
+/** Characters of context kept before a query match when it sits right after `offset`. */
+const SEEK_CONTEXT_BEFORE = 200;
+/** Token budget headroom reserved per entry for its `[window: ...]` trailer line. */
+const TRAILER_RESERVE_TOKENS = 56;
+
+/** Escape regex metacharacters so `query` is always a literal substring seek. */
+function escapeLiteralRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
+/** Move a start offset left when it points between a surrogate pair's halves. */
+function avoidSplitStart(text, index) {
+  if (index > 0 && index < text.length) {
+    const prev = text.charCodeAt(index - 1);
+    const cur = text.charCodeAt(index);
+    if (prev >= 0xd800 && prev <= 0xdbff && cur >= 0xdc00 && cur <= 0xdfff) return index - 1;
+  }
+  return index;
+}
+
+/** Previous UTF-16 code-point boundary before `end` (never mid-pair). */
+function prevCodePointBoundary(text, end) {
+  if (end > 1) {
+    const last = text.charCodeAt(end - 1);
+    const before = text.charCodeAt(end - 2);
+    if (last >= 0xdc00 && last <= 0xdfff && before >= 0xd800 && before <= 0xdbff) return end - 2;
+  }
+  return end - 1;
+}
+
+/**
+ * Validate and normalize seek options shared by the `recall` tool and direct
+ * `recallSession` callers.
+ * @param windowOptions - optional `{ query?, offset? }`.
+ * @returns `{ query: string|undefined, offset: number }`.
+ */
+export function validateRecallSeekOptions(windowOptions) {
+  const rawQuery = windowOptions?.query;
+  const rawOffset = windowOptions?.offset;
+  if (rawQuery !== undefined) {
+    if (typeof rawQuery !== "string" || rawQuery.length < 1 || rawQuery.length > MAX_RECALL_QUERY_CHARS) {
+      throw new Error(`recall query must be a literal string of 1-${MAX_RECALL_QUERY_CHARS} characters`);
+    }
+  }
+  if (rawOffset !== undefined && (!Number.isSafeInteger(rawOffset) || rawOffset < 0)) {
+    throw new Error("recall offset must be a non-negative safe integer");
+  }
+  return { query: rawQuery, offset: rawOffset ?? 0 };
+}
+
+/**
+ * Seek/window variant of `recallSession`. Every emitted range slice is fitted
+ * so `truncateTokens` returns it untouched (`truncated: false`, which skips the
+ * trailing-whitespace strip and cut marker entirely), so `chars A-B` and
+ * `next offset=B` describe the exact characters written between the known
+ * `[seq N: role]\n` header and the `\n[window: ...]` trailer. Every entry's
+ * trailer is included in `estimateEntryTokens` budget accounting.
+ */
+function recallSessionSeek(session, selections, config, windowOptions) {
+  const { query, offset } = validateRecallSeekOptions(windowOptions);
+  const maxRecallTokens = config.maxRecallTokens;
+  const requested = expandSelections(selections);
+  const entries = [];
+  const seqs = [];
+  let budget = maxRecallTokens;
+  let truncated = false;
+  let missing = 0;
+  let skipped = 0;
+  let budgetNotice = "";
+
+  for (let index = 0; index < requested.length; index += 1) {
+    const seq = requested[index];
+    const event = sessionEventAt(session, seq);
+    if (event === undefined || event.seq !== seq) {
+      missing += 1;
+      const missingText = `[seq ${seq}: not found in this session]`;
+      const missingCost = estimateEntryTokens(missingText);
+      if (missingCost > budget) {
+        skipped = requested.length - index;
+        truncated = true;
+        break;
+      }
+      budget -= missingCost;
+      entries.push({ seq, text: missingText });
+      continue;
+    }
+    if (budget <= 0) {
+      skipped = requested.length - index;
+      truncated = true;
+      break;
+    }
+
+    const message = typeof session.deriveEventMessage === "function" ? session.deriveEventMessage(event) : null;
+    const header = message !== null ? `[seq ${seq}: ${message.role}]\n` : `[seq ${seq}: ${event.type}]\n`;
+    const full = message !== null ? projectMessageText(message) : (JSON.stringify(event.data ?? null) ?? "");
+    const length = full.length;
+    const startOffset = avoidSplitStart(full, Math.min(offset, length));
+
+    let candidateText;
+    let entryTruncated = false;
+    let resultTruncated = false;
+    let seqIncluded = true;
+    let budgetStalled = false;
+
+    if (query !== undefined) {
+      const literalPattern = new RegExp(escapeLiteralRegExp(query), "iu");
+      const found = literalPattern.exec(full.slice(startOffset));
+      if (found === null) {
+        candidateText = `${header}[window: seq ${seq} query not found from char ${startOffset} of ${length}; next offset=${length}]`;
+        seqIncluded = false;
+      } else {
+        const matchStart = startOffset + found.index;
+        const matchEnd = matchStart + found[0].length;
+        const winStart = Math.max(startOffset, matchStart - SEEK_CONTEXT_BEFORE);
+        const targetEnd = Math.min(length, Math.max(matchEnd, winStart + SEEK_WINDOW_CHARS));
+        const rangeEnd = fitWindowEnd(winStart, targetEnd, full, (end) => renderSeekRangeEntry(seq, header, full, length, winStart, end, matchStart, matchEnd), budget, entryBudgetFor(budget));
+        budgetStalled = rangeEnd <= winStart;
+        candidateText = budgetStalled ? "" : renderSeekRangeEntry(seq, header, full, length, winStart, rangeEnd, matchStart, matchEnd);
+        entryTruncated = rangeEnd < length;
+        resultTruncated = rangeEnd < length;
+      }
+    } else if (startOffset >= length) {
+      candidateText = `${header}[window: seq ${seq} offset ${offset} at/past end of message of ${length} chars; next offset=${length}]`;
+      seqIncluded = false;
+    } else {
+      const winStart = startOffset;
+      const targetEnd = Math.min(length, winStart + SEEK_WINDOW_CHARS);
+      const rangeEnd = fitWindowEnd(winStart, targetEnd, full, (end) => renderSeekRangeEntry(seq, header, full, length, winStart, end, null, null), budget, entryBudgetFor(budget));
+      budgetStalled = rangeEnd <= winStart;
+      candidateText = budgetStalled ? "" : renderSeekRangeEntry(seq, header, full, length, winStart, rangeEnd, null, null);
+      entryTruncated = rangeEnd < length;
+      resultTruncated = rangeEnd < length;
+    }
+
+    if (budgetStalled) {
+      skipped = requested.length - index;
+      truncated = true;
+      break;
+    }
+    const cost = estimateEntryTokens(candidateText);
+    if (cost > budget) {
+      skipped = requested.length - index;
+      truncated = true;
+      break;
+    }
+    budget -= cost;
+    entries.push({ seq, text: candidateText, truncated: entryTruncated });
+    if (seqIncluded) seqs.push(seq);
+    if (resultTruncated) truncated = true;
+  }
+
+  if (skipped > 0) {
+    const notice = `[recall budget exhausted: ${skipped} further requested seq(s) not included]`;
+    const noticeCost = estimateEntryTokens(notice);
+    if (noticeCost <= budget) {
+      budget -= noticeCost;
+      budgetNotice = notice;
+    }
+  }
+  const tokens = entries.reduce((total, entry) => total + estimateEntryTokens(entry.text), 0)
+    + (budgetNotice !== "" ? estimateEntryTokens(budgetNotice) : 0);
+  return {
+    text: [...entries.map((entry) => entry.text), ...(budgetNotice !== "" ? [budgetNotice] : [])].join("\n\n"),
+    entries,
+    seqs,
+    recalled: seqs.length,
+    missing,
+    skipped,
+    truncated,
+    tokens
+  };
+}
+
+function entryBudgetFor(budget) {
+  return Math.max(1, budget - TRAILER_RESERVE_TOKENS);
+}
+
+function renderSeekRangeEntry(seq, header, full, length, start, end, matchStart, matchEnd) {
+  const matchNote = matchStart !== null ? ` (query match at chars ${matchStart}-${matchEnd})` : "";
+  const endNote = end >= length ? " (end of message)" : "";
+  return `${header}${full.slice(start, end)}\n[window: seq ${seq} chars ${start}-${end} of ${length}${matchNote}${endNote}; next offset=${end}]`;
+}
+
+/**
+ * Largest `end` in `[winStart, targetEnd]` whose rendered entry survives
+ * `truncateTokens` untouched and fits `budget` including its trailer.
+ * Surrogate-safe on `end`; falls back to `winStart` (empty slice, emitted as a
+ * non-range receipt by the caller) when even one character cannot fit.
+ */
+function fitWindowEnd(winStart, targetEnd, full, renderEntry, budget, entryBudget) {
+  const fits = (end) => {
+    if (end <= winStart) return false;
+    const entryText = renderEntry(end);
+    if (truncateTokens(entryText, entryBudget, "recall budget").truncated) return false;
+    return estimateEntryTokens(entryText) <= budget;
+  };
+  let lo = winStart;
+  let hi = targetEnd;
+  while (lo < hi) {
+    const mid = lo + Math.ceil((hi - lo) / 2);
+    if (fits(mid)) lo = mid;
+    else hi = mid - 1;
+  }
+  let cur = lo;
+  if (cur > winStart) {
+    const prev = full.charCodeAt(cur - 1);
+    if (prev >= 0xd800 && prev <= 0xdbff) cur -= 1;
+  }
+  while (cur > winStart && !fits(cur)) cur = prevCodePointBoundary(full, cur);
+  return cur;
 }

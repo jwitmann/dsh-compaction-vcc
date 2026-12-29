@@ -22,7 +22,9 @@ export declare function resolveConfig(config?: ToolRecallConfig): Required<ToolR
 /** Register the recall tools; returns the combined disposer. */
 export declare function apply(ctx: Context, config?: ToolRecallConfig): void;
 /**
- * The typed `recall` tool definition (type: seq | result | checkpoint).
+ * The typed `recall` tool definition (type: seq | result | checkpoint), with
+ * optional `query` (1-500 char literal) and `offset` (non-negative integer)
+ * parameters for seeking/paging inside large single-event content.
  *
  * Declares `host: "independent"`: the tool reads the calling agent's session,
  * not the machine a call runs on. Host 0.3.0 treats an omitted `host` as

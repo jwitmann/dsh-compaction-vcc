@@ -47,6 +47,22 @@ export interface RecallResult {
     tokens: number;
 }
 
+/** Longest literal `query` accepted by recall seek mode. */
+export declare const MAX_RECALL_QUERY_CHARS: number;
+/** Target character span of one seek-mode window slice. */
+export declare const SEEK_WINDOW_CHARS: number;
+
+/** Optional seek/window options for `recallSession`. */
+export interface RecallWindowOptions {
+    /** Literal (non-regex, case-insensitive) substring, 1-500 chars. */
+    query?: string;
+    /** Non-negative UTF-16 code-unit offset into projected message text (excluding header). */
+    offset?: number;
+}
+
+/** Validate and normalize seek options (`offset` defaults to 0). */
+export declare function validateRecallSeekOptions(windowOptions?: RecallWindowOptions): { query: string | undefined; offset: number };
+
 /** Session-shaped value recall reads from. */
 export interface RecallableSession {
     events: readonly { seq: number; type: string; data: unknown }[];
@@ -64,4 +80,4 @@ export declare function findCheckpointSeqs(session: RecallableSession): number[]
 /** Resolve one typed recall reference (`seq` / `result` / `checkpoint`) into seq ranges. */
 export declare function resolveRecallReference(session: RecallableSession, type: 'seq' | 'result' | 'checkpoint' | string, id: string): { selections: SeqSelection[]; errors: string[] };
 /** Recall the full original content of the requested seqs from one session log. */
-export declare function recallSession(session: RecallableSession, selections: readonly SeqSelection[], config: { maxRecallTokens: number }): RecallResult;
+export declare function recallSession(session: RecallableSession, selections: readonly SeqSelection[], config: { maxRecallTokens: number }, windowOptions?: RecallWindowOptions): RecallResult;
