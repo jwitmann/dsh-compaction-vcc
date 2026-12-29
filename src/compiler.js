@@ -783,6 +783,7 @@ function fitCappedNewestEntry(header, body, seq, available) {
 const CHECKPOINT_PREAMBLE = "This is an automatically generated checkpoint condensing an earlier span of the conversation to free up context. Treat the captured context as established background and build on it without restating it. Continue the task directly from the messages that follow, without acknowledging this checkpoint.";
 const CHECKPOINT_OPEN_TAG = "<compacted-checkpoint>";
 const CHECKPOINT_CLOSE_TAG = "</compacted-checkpoint>";
+const CHECKPOINT_HEAD_BLOCK = `${CHECKPOINT_PREAMBLE}\n\n${CHECKPOINT_OPEN_TAG}`;
 
 /**
  * Model-facing guide framed into the head of every checkpoint: tells the
@@ -1045,7 +1046,21 @@ export function compileNodes(nodes, config, budgets) {
       }
       if (isCheckpointSource(message.source)) {
         stats.checkpoints += 1;
-        let text = projectToolResultText(message.content);
+        if (config.elidePriorCheckpoints === true) {
+          // Opt-in reference mode: leave one `[checkpoint N]` recall line
+          // instead of carrying the whole prior checkpoint body forward.
+          // `kind: "marker"` keeps it alive in Phase A/B cap elision and avoids
+          // emitting a duplicate `[checkpoint N]` block in droppedCheckpoints.
+          const ordinal = config.checkpointOrdinals?.get(node.seq);
+          const ref = ordinal === undefined ? `@ seq ${node.seq}` : String(ordinal);
+          const line = `[checkpoint ${ref}] prior checkpoint body elided — restore via recall(type:"checkpoint", id:"seq ${node.seq}") (head up to maxRecallTokens; use query/offset to locate deeper content) or search`;
+          pushEntry(node.seq, `${roleHeader("system", node.seq)}${line}`, MARKER_KIND);
+          continue;
+        }
+        // Default carry-over keeps every prior checkpoint BODY entry verbatim
+        // (our no-loss design trade-off), while stripping only the redundant
+        // outer frame, RECALL_GUIDE, and stale per-round header/footer lines.
+        let text = projectToolResultText(stripPriorCheckpointFraming(message.content));
         if (text.length > 0 && config.elideCheckpointInjectedBodies === true) {
           // A prior checkpoint body still carries every memory snapshot and
           // rules block that was live when it was compiled. Those are re-sent
@@ -1368,11 +1383,75 @@ export function joinCompiledEntries(entries) {
 }
 
 /**
+ * Exact boilerplate lines emitted by `compileCompaction` (src/region.js) into a
+ * checkpoint frame. Only lines matching these exact templates at the head/tail
+ * of the framed body are stripped — never body entries (which start with role
+ * headers or `[checkpoint N]` markers). If a line does not match, it is kept
+ * verbatim: erring toward keeping more is safe, dropping a line is not.
+ */
+const CHECKPOINT_INTRO_LINE_RE = /^(?:自动压缩|手动 \/compact): 将 \d+ 个节点 \/ ~\d+ tokens 编译为 \d+ 条目 \/ ~\d+ tokens$/u;
+const CHECKPOINT_HEADER_LINE_RE = /^## Compiled checkpoint: \d+ nodes \(seqs \d+-\d+, ~\d+ tokens\) — \d+ entries, ~\d+ tokens compiled$/u;
+const CHECKPOINT_RETENTION_FOOTER_RE = /^尾部原文保留: \d+ 节点 \/ ~\d+ tokens（未被压缩,仍在对话中）$/u;
+const CHECKPOINT_CAP_NOTICE_RE = /^⚠️ \*\*上下文已接近上限(?:（上限 \d+ tokens）)?\*\*：本次压缩丢弃了 .+?，检查点已不再无损。建议尽快开新对话；旧内容仍可用 `recall` 按 seq 或 `\[checkpoint N\]` 调回。$/u;
+
+/**
+ * Strip ONE outer framing layer from a prior checkpoint's `message.content`
+ * before carrying its body into the next checkpoint.
+ *
+ * `frameCheckpoint` emits three text blocks: `[head block, body block, close
+ * tag]`. We verify the head/close blocks EXACTLY and slice out the middle block
+ * by its exact position — never by searching for tags inside text, so tags or
+ * guide text quoted inside conversation entries survive untouched. If
+ * `content` does not have that exact frame shape (foreign backend, synthetic
+ * test node, malformed block), return it unchanged.
+ *
+ * Inside the body block, only the leading `RECALL_GUIDE` + stale intro/header
+ * lines and trailing cap-notice/retention footer lines are removed; every
+ * compiled body entry stays verbatim. Deterministic in `message.content`, so
+ * cap-rescaling re-runs of `compileNodes` reproduce identical output.
+ * @param content - prior checkpoint `message.content`.
+ * @returns content blocks to project into the next checkpoint.
+ */
+export function stripPriorCheckpointFraming(content) {
+  if (!Array.isArray(content) || content.length < 3) return content;
+  const first = content[0];
+  const last = content[content.length - 1];
+  if (first?.type !== "text" || first.text !== CHECKPOINT_HEAD_BLOCK) return content;
+  if (last?.type !== "text" || last.text !== CHECKPOINT_CLOSE_TAG) return content;
+  const middle = content.slice(1, -1);
+  if (middle.some((block) => block?.type !== "text")) return content;
+
+  const lines = middle.map((block) => block.text).join("\n").split("\n");
+  let start = 0;
+  let end = lines.length;
+  while (end > start && lines[end - 1] === "") end -= 1;
+  if (start < end && lines[start] === RECALL_GUIDE) {
+    start += 1;
+    while (start < end && lines[start] === "") start += 1;
+  }
+  if (start < end && CHECKPOINT_INTRO_LINE_RE.test(lines[start])) {
+    start += 1;
+    while (start < end && lines[start] === "") start += 1;
+  }
+  if (start < end && CHECKPOINT_HEADER_LINE_RE.test(lines[start])) {
+    start += 1;
+    while (start < end && lines[start] === "") start += 1;
+  }
+  while (end > start && (lines[end - 1] === "" || CHECKPOINT_RETENTION_FOOTER_RE.test(lines[end - 1]) || CHECKPOINT_CAP_NOTICE_RE.test(lines[end - 1]))) {
+    end -= 1;
+  }
+  const bodyText = lines.slice(start, end).join("\n");
+  return bodyText.length > 0 ? [{ type: "text", text: bodyText }] : [];
+}
+
+/**
  * Frame compiled entries as the durable replacement checkpoint content:
  * the shared preamble, the recall guide, then one tagged block (guide first,
  * then the optional intro line, the optional header line, the entries, and
- * the optional retention footer). Prior-checkpoint text copied verbatim
- * (with its own backend's tags) nests inside harmlessly.
+ * the optional retention footer). On the NEXT compile, a prior checkpoint's
+ * outer frame/guide/stale lines are stripped by `stripPriorCheckpointFraming`
+ * while its body entries are carried verbatim (unless `elidePriorCheckpoints`
+ * replaces it with a recall line), so frames never nest across rounds.
  * @param entries - ordered entry texts (strings or `{ seq, text }` pairs).
  * @param headerLine - optional first line summarizing the compiled region.
  * @param introLine - optional first line summarizing the compaction itself.

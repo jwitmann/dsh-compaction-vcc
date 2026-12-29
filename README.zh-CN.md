@@ -32,7 +32,7 @@
 ## 主要特性
 
 - **免 LLM**——压缩过程完全不调用模型：没有摘要请求、没有推理等待、不花 token。它只是确定性的文本处理。本机实测：**100 万个 token 的历史 → 153 ms**（中文）/ **84 ms**（英文），3 次取最优，全程不调模型。
-- **近无损**——存档里只有原文；每处被省略的内容都有标记并注明出处（`seq` 序号），之前的存档会原封不动地保留。
+- **近无损**——存档里只有原文；每处被省略的内容都有标记并注明出处（`seq` 序号），之前的存档正文默认逐字保留（只剥重复的包装外壳/说明书/标题页脚；可选开关 `elidePriorCheckpoints: true` 会把它换成 recall 指针行）。
 - **即时**——把旧内容扫描一遍就完成；不联网、不调模型、不占 KV 缓存。
 - **完全兼容的替换**——对外接口、事件、计费和报错方式都和官方引擎一致。0.2.x 上内置预设不用改任何东西就能用（别名安装）；**0.3.0 起必须改预设里那一行，别名不再生效**，见[安装](#安装)。
 
@@ -69,7 +69,21 @@ Recall 能取回**一切**：文本、推理过程、工具调用的完整参数
 - **`search` 长行窗口：** 命中的单行超过 **800** 字符时，只渲染首个匹配附近的一段紧凑窗口（匹配前约 200 字符、后约 300 字符，按代理对安全切分），并标注 `… [chars A-B of L]`，不再把一行开头灌满预算。只要本次搜索有窗口化或预算截断，底部提示就不再写「用 recall 恢复完整原文」，而是改成明确的 `recall` `query`/`offset` 定位指引（`/recall` 命令同样会把这种紧凑窗口写进会话）。
 - **`recall` 可选参数 `query` / `offset`：** `query` 是 **1–500** 字符的**字面量**子串（不当正则解析、大小写不敏感，`a.b+c?` 里的符号按字面匹配）；`offset` 是 `projectMessageText(message)` 里的非负 UTF-16 字符偏移（不含 `[seq N: role]` 头）。传入任意一个都会返回匹配位置（或 `offset` 处）附近的窗口，并附 `[window: seq N chars A-B of L …; next offset=B]` 回执——字符区间和 `next offset` 严格对应实际输出的切片（不会被尾部空白剥离坑偏），回执本身的 token 也计入预算。继续读取就把 `offset` 设为上一页的 `next offset`。对 `search` 找到的长行命中，最稳的接法是把窗口里的一小段有辨识度的原文作为 `recall` 的 `query` 传入（搜索里的 `[chars A-B of L]` 是相对于那一行清洗后文本的偏移，而 `offset` 是相对于整条消息投影文本的偏移）。两者都不传时，`recall` 输出与旧版逐字节一致。
 
-每个检查点开头还附了一段简短的 **RECALL 使用指南**，告诉模型怎么用 `recall` / `search` 找回被省略的内容。如果更早的检查点因为空间不够被省略，它不会无声消失：会留下一行 `[checkpoint N]`（N 是压缩序号，1 = 最早），用 `recall(type:"checkpoint", id:"N")` 就能完整恢复。
+每个检查点开头还附了一段简短的 **RECALL 使用指南**，告诉模型怎么用 `recall` / `search` 找回被省略的内容。如果更早的检查点因为空间不够被省略，它不会无声消失：会留下一行 `[checkpoint N]`（N 是压缩序号，1 = 最早），用 `recall(type:"checkpoint", id:"N")` 就能恢复（单次最多返回 `maxRecallTokens` 预算内的内容，更深部分用 `query`/`offset` 窗口继续读）。
+
+### 先前检查点的去壳保留与 `elidePriorCheckpoints` 开关
+
+把先前检查点的**正文条目**逐字带进下一次压缩，是刻意的设计取舍：旧决定直接留在模型眼前，不赌模型会不会主动想起来去查工具。随之带来的“压后上下文底数随次数上升”是这个取舍接受的代价，**不是 bug**。
+
+但先前检查点的**外包装**（里层 `<compacted-checkpoint>` 标签、重复的 `RECALL_GUIDE` 使用指南、旧一轮的 `自动压缩` / `## Compiled checkpoint` 标题行和限容/保留页脚）每次都在重复。**默认（无开关）**会调用 `stripPriorCheckpointFraming` 把这些经过严格校验的外壳与固定样板行剥掉，**正文条目保持逐字不动**。它只切外层固定块与首尾的样板行，**从不按标签在正文里搜索替换**——对话里引用过这些标签或指南原文也会完整保留；格式不符或非标准来源的旧检查点则原样保留。
+
+如果有用户明确愿意用“多调用几次检索工具”来换取更小的上下文底数，可以在 Cordis 配置里开启 `elidePriorCheckpoints`（**仅 Cordis 配置项，默认 `false`，不在设置命名空间里**）。开启后，压缩范围内的旧检查点正文会换成一行指针：
+
+```text
+[checkpoint N] prior checkpoint body elided — restore via recall(type:"checkpoint", id:"seq ...") (head up to maxRecallTokens; use query/offset to locate deeper content) or search
+```
+
+这行用 `kind: "marker"`，容量裁剪时会优先保留，且不会再重复生成 `[checkpoint N]` 丢弃块。原始检查点事件在只增不改的持久日志里原封不动，序号与 `recall(type:"checkpoint", id:"1")` 始终对齐（序号按持久日志计算，不随表面节点替换而变化）。
 
 ## 和 `dsh-tingfeng` 配合：让规则和记忆也保持原文
 
@@ -136,6 +150,7 @@ elideCheckpointInjectedBodies: true
 | `includeReasoning` | `false` | 是否在检查点里保留推理过程 |
 | `stripNoiseXml` | `true` | 是否去掉用户文本里配置的噪音标签 |
 | `noisePatterns` | 见 compiler | 噪音标签的正则来源，按 `gs` 模式匹配 |
+| `elidePriorCheckpoints` | `false` | **仅 Cordis 配置。** 为 `true` 时把范围内的先前检查点正文换成一行 `[checkpoint N]` recall 指针，不再逐字搬运正文（用额外 `recall`/`search` 检索调用换更小的上下文底数）。默认 `false` 正文逐字保留、只剥重复外壳 |
 | `toolKeyFields` | 内置 | 额外的"工具名 → 参数里的关键字段"映射，用于单行展示 |
 | `toolArgTools` | 见 compiler | 白名单：这些工具的关键参数会显示在单行里（`read`/`write`/`edit`/`glob`/`grep`/`bash`/`shell`/`web_search`/`skill`/`subagent`/…）；其余工具只显示名字 |
 | `hideTools` | — | 完全从检查点里去掉的内部管理工具 |

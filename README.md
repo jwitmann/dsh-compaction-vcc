@@ -34,7 +34,7 @@ This matters most in long sessions: the longer the context, the more a summary h
 ## Key features
 
 - **LLM-free** — compaction never invokes a model. No summarizer prompt, no inference latency, no token spend; the compile is deterministic text processing. Measured on this machine: **1,000,000 tokens of history → 153 ms** (Chinese) / **84 ms** (English), 3-run best, no model calls.
-- **Near-lossless** — output contains only original tokens; every cut is marked and points at its durable `seq`, and prior checkpoints are copied verbatim.
+- **Near-lossless** — output contains only original tokens; every cut is marked and points at its durable `seq`, and prior checkpoint body entries are kept verbatim by default (only redundant wrapper/guide/header/footer framing is stripped; opt-in `elidePriorCheckpoints: true` replaces them with recall lines).
 - **Instant** — a single deterministic pass over the shadowed nodes; no network, no model, no KV-cache concerns.
 - **Contract-exact drop-in** — same seam, events, provenance and failure vocabulary as `compaction-basic`. On 0.2.x every built-in preset loads it unchanged (alias install); **from 0.3.0 the alias no longer works and the preset row itself must be rewritten** — see [Install](#install).
 
@@ -71,7 +71,21 @@ Recall keeps **everything**: text, reasoning, raw tool-call arguments, nested to
 - **`search` long-line windows:** a matched line longer than **800** characters renders a compact window (~200 chars before, ~300 after the first match, surrogate-safe) labeled `… [chars A-B of L]`, instead of dumping the line's head into the budget. When any hit was windowed or budget-cut, the footer replaces "use recall … to restore any hit's full original content" with explicit `recall` `query`/`offset` seek instructions (and `/recall` appends these compact windows to the session too).
 - **`recall` optional `query` / `offset`:** `query` is a **literal** (non-regex, case-insensitive) substring of **1–500** chars (metacharacters like `a.b+c?` match literally); `offset` is a non-negative UTF-16 character offset into `projectMessageText(message)` (excluding the `[seq N: role]` header). Passing either returns a window around the match at/after `offset` (or from `offset`) plus a `[window: seq N chars A-B of L …; next offset=B]` receipt — character offsets and `next offset` describe the exact emitted slice with no whitespace-strip drift, and trailer tokens are counted inside the budget. Continue paging by passing `offset = next offset`. For deep search hits, the most reliable flow is to pass a distinctive snippet from the search window as `recall`'s `query` (search's `[chars A-B of L]` is relative to that one sanitized line, whereas `offset` is relative to the whole projected message). Omitting `query` and `offset` keeps recall output byte-identical to previous releases.
 
-Every checkpoint also frames a short **RECALL guide** at its head, telling the model exactly how to use `recall` / `search` to recover elided content. When a prior checkpoint is elided under cap pressure it never vanishes silently: it leaves a single `[checkpoint N]` line (N = compaction ordinal, 1 = oldest), which `recall(type:"checkpoint", id:"N")` restores in full.
+Every checkpoint also frames a short **RECALL guide** at its head, telling the model exactly how to use `recall` / `search` to recover elided content. When a prior checkpoint is elided under cap pressure it never vanishes silently: it leaves a single `[checkpoint N]` line (N = compaction ordinal, 1 = oldest), which `recall(type:"checkpoint", id:"N")` restores in full (up to the per-call `maxRecallTokens` budget; follow `query`/`offset` windows to page deeper).
+
+### Prior checkpoints: default framing strip vs. optional `elidePriorCheckpoints`
+
+Carrying prior checkpoint **body entries** verbatim into the next checkpoint is a deliberate design trade-off: earlier decisions stay directly on the model's live surface instead of depending on the model choosing to run a retrieval tool. The rising post-compaction context floor that comes with verbatim carry-over is an accepted part of that trade-off, **not** a bug.
+
+What is redundant, though, is carrying each prior checkpoint's *packaging* along with its body — the inner `<compacted-checkpoint>` tags, the shared `RECALL_GUIDE` (a fresh copy is always emitted at the head of the new checkpoint), and stale `自动压缩` / `## Compiled checkpoint` headers and cap/retention footer lines. By default (no config switch), `stripPriorCheckpointFraming` removes **only** those verified outer-frame and boilerplate lines from our own checkpoint format and keeps every body entry verbatim. It never searches-and-deletes tags inside entry text (so tags or guide text quoted in conversation survive), and non-standard or unframed checkpoint content is left byte-identical.
+
+For users who deliberately want a smaller post-compaction floor and accept extra retrieval hops, `elidePriorCheckpoints` (**cordis config only, default `false`, not in the settings namespace**) replaces each in-span prior checkpoint body with one recall line such as:
+
+```text
+[checkpoint N] prior checkpoint body elided — restore via recall(type:"checkpoint", id:"seq ...") (head up to maxRecallTokens; use query/offset to locate deeper content) or search
+```
+
+That line uses `kind: "marker"`, so it is protected from early cap-elision and never produces a duplicate `[checkpoint N]` block. Original checkpoint events stay untouched in the append-only durable log, and ordinal numbers stay aligned with `recall(type:"checkpoint", id:"1")` because ordinals are computed from durable log events, not live surface nodes.
 
 ## Pairing with `dsh-tingfeng`: keep rules and memory verbatim too
 
@@ -138,6 +152,7 @@ All fields optional; defaults shown.
 | `includeReasoning` | `false` | Keep reasoning blocks in the checkpoint |
 | `stripNoiseXml` | `true` | Strip configured noise wrappers from user text |
 | `noisePatterns` | see compiler | Noise XML regex sources, applied with the `gs` flags |
+| `elidePriorCheckpoints` | `false` | **Cordis config only.** When `true`, replaces each in-span prior checkpoint body with one `[checkpoint N]` recall line instead of carrying its body verbatim (trades resident summary tokens for extra `recall`/`search` calls). Default `false` keeps prior bodies verbatim while stripping only redundant outer framing |
 | `toolKeyFields` | built-ins | Extra tool-name → argument-field map for one-liners |
 | `toolArgTools` | see compiler | Whitelist whose key argument renders in the one-liner (`read`/`write`/`edit`/`glob`/`grep`/`bash`/`shell`/`web_search`/`skill`/`subagent`/…); every other tool is name-only |
 | `hideTools` | — | Bookkeeping tools dropped from the checkpoint entirely |
@@ -185,7 +200,7 @@ The harness token meter (used for the shrink guarantee and `/compact` reporting)
 ## Guarantees
 
 - **Instant** — the compile is a single deterministic pass over the shadowed nodes; no network, no model, no KV-cache concerns.
-- **Near-lossless** — output contains only original tokens; every cut is marked and points at its durable `seq`; prior checkpoints are copied verbatim.
+- **Near-lossless** — output contains only original tokens; every cut is marked and points at its durable `seq`; prior checkpoint bodies are copied verbatim by default (redundant outer framing stripped, see `elidePriorCheckpoints` above).
 - **Contract-exact drop-in** — identical seam, events, provenance, pricing (via the singleton `ctx.tokenMeter`), and failure vocabulary as `compaction-basic`, including the shrink guarantee (a checkpoint that would not reduce the surface is rejected).
 - **Optional pruner compatible** — consumes the optional `toolResultPruner` service exactly like basic (it helps the *retained tail*; the compiler collapses the *shadowed* region).
 

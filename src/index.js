@@ -97,6 +97,7 @@ const COMPILER_CONFIG_KEYS = [
   "noisePatterns",
   "elideSourceKinds",
   "elideCheckpointInjectedBodies",
+  "elidePriorCheckpoints",
   "toolKeyFields",
   "toolArgTools",
   "hideTools",
@@ -185,6 +186,7 @@ export function resolveConfig(config = {}) {
     noisePatterns: compileNoisePatterns(config.noisePatterns !== undefined && config.noisePatterns.length > 0 ? config.noisePatterns : DEFAULT_NOISE_PATTERNS),
     elideSourceKinds: resolveSourceKindList(config.elideSourceKinds),
     elideCheckpointInjectedBodies: config.elideCheckpointInjectedBodies ?? false,
+    elidePriorCheckpoints: config.elidePriorCheckpoints ?? false,
     toolKeyFields: resolveToolKeyFields(config.toolKeyFields),
     toolArgTools: resolveToolNameList(config.toolArgTools, DEFAULT_ARG_TOOLS, "toolArgTools"),
     hideTools: resolveToolNameList(config.hideTools, [], "hideTools"),
@@ -306,6 +308,9 @@ function validatePolicy(config, name) {
   }
   if (config.elideCheckpointInjectedBodies !== undefined && typeof config.elideCheckpointInjectedBodies !== "boolean") {
     throw new Error(`${name}.elideCheckpointInjectedBodies must be a boolean`);
+  }
+  if (config.elidePriorCheckpoints !== undefined && typeof config.elidePriorCheckpoints !== "boolean") {
+    throw new Error(`${name}.elidePriorCheckpoints must be a boolean`);
   }
   for (const key of ["toolArgTools", "hideTools"]) {
     if (config[key] !== undefined && (!Array.isArray(config[key]) || config[key].some((entry) => typeof entry !== "string" || entry.length === 0))) {
@@ -513,6 +518,7 @@ export class InstantCompactionEngine extends CompactionEngine {
     noisePatterns: z.array(z.string()),
     elideSourceKinds: z.array(z.string()),
     elideCheckpointInjectedBodies: z.boolean(),
+    elidePriorCheckpoints: z.boolean(),
     toolKeyFields: z.dict(z.string()),
     toolArgTools: z.array(z.string()),
     hideTools: z.array(z.string()),

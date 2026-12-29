@@ -27,6 +27,12 @@ export interface CompilerConfig extends CompileBudgets {
     includeReasoning: boolean;
     stripNoiseXml: boolean;
     noisePatterns: readonly RegExp[];
+    /**
+     * Default false: keep prior checkpoint body entries verbatim (stripping
+     * only redundant outer framing/guide/header/footer lines). True: replace
+     * each in-span prior checkpoint body with one `[checkpoint N]` recall line.
+     */
+    elidePriorCheckpoints?: boolean;
     toolKeyFields?: Record<string, string>;
     /** Tools whose key argument is rendered in the one-liner; others are name-only. */
     toolArgTools?: readonly string[];
@@ -93,6 +99,12 @@ export declare function pickToolKeyArg(name: string, input: unknown, keyFields: 
 export declare function parseToolArguments(argumentsRaw: string): unknown;
 export declare function projectToolResultText(blocks: readonly unknown[]): string;
 export declare function isCheckpointSource(source: unknown): boolean;
+/**
+ * Strip one verified outer checkpoint frame (head/close blocks, `RECALL_GUIDE`,
+ * and stale boilerplate header/footer lines) while keeping body entries verbatim.
+ * Returns `content` unchanged when the exact frame shape is absent.
+ */
+export declare function stripPriorCheckpointFraming(content: readonly unknown[]): readonly unknown[];
 export declare function excerptToolResult(text: string, budget: number, ref: string): string;
 export declare function entryText(entry: string | CompileEntry): string;
 export declare function compileNodes(nodes: readonly CompileNode[], config: CompilerConfig, budgets?: CompileBudgets): { entries: CompileEntry[]; stats: CompileStats };

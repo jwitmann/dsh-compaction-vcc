@@ -71,6 +71,13 @@ export interface InstantCompactionConfig {
     stripNoiseXml?: boolean;
     /** Noise XML regex sources applied with the `s` flag. */
     noisePatterns?: string[];
+    /**
+     * Replace in-span prior checkpoint bodies with a `[checkpoint N]` recall
+     * line instead of carrying their body entries forward. Default false
+     * (prior checkpoint body entries are kept verbatim; only repeated outer
+     * framing/boilerplate lines are stripped by default). Cordis config only.
+     */
+    elidePriorCheckpoints?: boolean;
     /** Tool-name → preferred argument field for one-liners, merged over built-ins. */
     toolKeyFields?: Record<string, string>;
     /**
@@ -108,6 +115,7 @@ export interface ResolvedInstantCompactionConfig {
     readonly includeReasoning: boolean;
     readonly stripNoiseXml: boolean;
     readonly noisePatterns: readonly RegExp[];
+    readonly elidePriorCheckpoints: boolean;
     readonly toolKeyFields: Readonly<Record<string, string>>;
     readonly toolArgTools: readonly string[];
     readonly hideTools: readonly string[];
