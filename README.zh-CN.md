@@ -58,12 +58,16 @@ next question
 
 | 入口 | 模块 | 作用 |
 |---|---|---|
-| `recall` **工具**（给模型用） | `dsh-compaction-vcc/tool` | 按类型恢复原文：`type:"seq"` 配合 `(seq N)`/`(seqs A-B)` 标记，`type:"result"` 配合 `result N` 指针，`type:"checkpoint"` 配合 `[checkpoint N]` 序号——把原始内容一字不差地恢复到当前工具结果里 |
-| `search` **工具**（给模型用，grep） | `dsh-compaction-vcc/tool` | 在整个持久日志里按关键词/正则搜索——包括被压缩掉的内容——返回带 `(seq N)` 指针的匹配事件，可直接交给 `recall` 取回 |
+| `recall` **工具**（给模型用） | `dsh-compaction-vcc/tool` | 按类型恢复原文：`type:"seq"` 配合 `(seq N)`/`(seqs A-B)` 标记，`type:"result"` 配合 `result N` 指针，`type:"checkpoint"` 配合 `[checkpoint N]` 序号——按预算逐字恢复原始内容；可选 `query`（字面量）和 `offset`（字符偏移）用于在单个超大事件里定位与翻页 |
+| `search` **工具**（给模型用，grep） | `dsh-compaction-vcc/tool` | 在整个持久日志里按关键词/正则搜索——包括被压缩掉的内容——返回带 `(seq N)` 指针的匹配事件；超过 800 字符的长行渲染带 `[chars A-B of L]` 的紧凑命中窗口，方便交给 `recall` 定位取回 |
 | `/recall` **命令**（给人用，grep） | `dsh-compaction-vcc/command` | `/recall <关键词|正则>` 追加一条持久的用户消息，内含匹配事件和 seq 指针，下一轮模型就能看到 |
 | 共享核心 | `dsh-compaction-vcc/recall` + `dsh-compaction-vcc/search` | seq 解析（`12`、`3-7`、`seq 12` / `seqs 3-7`）、日志展开、预算、字段筛选；正则编译与命中展示 |
 
 Recall 能取回**一切**：文本、推理过程、工具调用的完整参数、嵌套的工具结果；只在日志里出现过的事件会以带标签的原始数据展示；找不到的 seq 会明确报错。`maxRecallTokens` 预算（默认 **16000**）超限时会截断并标注来源、统计跳过多少；搜索限制展示条数（`maxSearchHits`，默认 **50**）。这两个插件是独立的一行，可以挂在**任何**压缩引擎旁边——它们只读日志，不依赖本引擎。
+
+**超长单行与深层内容检索：** 只靠「从头截断」预算，即使目标文本就在日志里，模型也看不到一行压缩代码/长串第 16 万个字符处的匹配。两处改进补上这个盲区（默认短输出完全不变）：
+- **`search` 长行窗口：** 命中的单行超过 **800** 字符时，只渲染首个匹配附近的一段紧凑窗口（匹配前约 200 字符、后约 300 字符，按代理对安全切分），并标注 `… [chars A-B of L]`，不再把一行开头灌满预算。只要本次搜索有窗口化或预算截断，底部提示就不再写「用 recall 恢复完整原文」，而是改成明确的 `recall` `query`/`offset` 定位指引（`/recall` 命令同样会把这种紧凑窗口写进会话）。
+- **`recall` 可选参数 `query` / `offset`：** `query` 是 **1–500** 字符的**字面量**子串（不当正则解析、大小写不敏感，`a.b+c?` 里的符号按字面匹配）；`offset` 是 `projectMessageText(message)` 里的非负 UTF-16 字符偏移（不含 `[seq N: role]` 头）。传入任意一个都会返回匹配位置（或 `offset` 处）附近的窗口，并附 `[window: seq N chars A-B of L …; next offset=B]` 回执——字符区间和 `next offset` 严格对应实际输出的切片（不会被尾部空白剥离坑偏），回执本身的 token 也计入预算。继续读取就把 `offset` 设为上一页的 `next offset`。对 `search` 找到的长行命中，最稳的接法是把窗口里的一小段有辨识度的原文作为 `recall` 的 `query` 传入（搜索里的 `[chars A-B of L]` 是相对于那一行清洗后文本的偏移，而 `offset` 是相对于整条消息投影文本的偏移）。两者都不传时，`recall` 输出与旧版逐字节一致。
 
 每个检查点开头还附了一段简短的 **RECALL 使用指南**，告诉模型怎么用 `recall` / `search` 找回被省略的内容。如果更早的检查点因为空间不够被省略，它不会无声消失：会留下一行 `[checkpoint N]`（N 是压缩序号，1 = 最早），用 `recall(type:"checkpoint", id:"N")` 就能完整恢复。
 

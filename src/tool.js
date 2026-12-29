@@ -6,10 +6,12 @@
  *   - `recall` — restore the exact original content of earlier events by a
  *     typed reference: `type: "seq"` for `(seq N)` / `(seqs A-B)` markers,
  *     `type: "result"` for the `result N` pointer on a tool-call one-liner,
- *     `type: "checkpoint"` for a `[checkpoint N]` elision line.
+ *     `type: "checkpoint"` for a `[checkpoint N]` elision line. Optional
+ *     `query` (literal text) and `offset` (char offset) seek/page deep inside
+ *     a single large event without dumping its head repeatedly.
  *   - `search` — keyword/regex search over the log. Returns the matching
- *     events with their `(seq N)` pointers, so the agent can then call
- *     `recall` to restore any hit in full.
+ *     events with their `(seq N)` pointers and match windows on very long
+ *     lines, so the agent can then call `recall` to restore or seek into them.
  *
  * Neither call does a model round-trip and neither paraphrases: the log is
  * append-only, so the output is always the original content.
@@ -35,7 +37,7 @@
  */
 import { HarnessError } from "@deepseek-ai/dsh-llm";
 import { defineTool } from "@deepseek-ai/dsh-tools";
-import { DEFAULT_MAX_RECALL_TOKENS, recallSession, resolveRecallReference } from "./recall.js";
+import { DEFAULT_MAX_RECALL_TOKENS, recallSession, resolveRecallReference, validateRecallSeekOptions } from "./recall.js";
 import { DEFAULT_MAX_SEARCH_HITS, InvalidSearchPatternError, searchSession } from "./search.js";
 
 export const name = "tool-recall";
@@ -50,9 +52,9 @@ export function resolveConfig(config = {}) {
   return { maxRecallTokens, maxSearchHits };
 }
 
-const RECALL_DESCRIPTION = "Restore the exact original content of earlier events in THIS conversation by a typed reference. type=\"seq\" with a seq selection id (\"3-7,15\", \"seq 12\", \"seqs 3-7\" — the checkpoint marker forms) restores those events; type=\"result\" with the \"result N\" pointer from a tool-call one-liner (\"result 3\" or \"3\") restores that tool result; type=\"checkpoint\" with an ordinal (\"1\" = oldest, as in a \"[checkpoint N]\" elision line) or a \"seq N\" pointer restores that full checkpoint. The durable log is append-only, so recalled content is always the original tokens. To find events by keyword or regex instead, use the search tool.";
+const RECALL_DESCRIPTION = "Restore the exact original content of earlier events in THIS conversation by a typed reference. type=\"seq\" with a seq selection id (\"3-7,15\", \"seq 12\", \"seqs 3-7\" — the checkpoint marker forms) restores those events; type=\"result\" with the \"result N\" pointer from a tool-call one-liner (\"result 3\" or \"3\") restores that tool result; type=\"checkpoint\" with an ordinal (\"1\" = oldest, as in a \"[checkpoint N]\" elision line) or a \"seq N\" pointer restores that checkpoint. Default calls return content verbatim up to maxRecallTokens (head-only truncation when budget-limited). For content deeper than one recall budget on a single event — e.g. a match found inside a huge line — pass optional query (literal non-regex substring, 1-500 chars) and/or offset (non-negative char offset into the projected message text) to get a bounded window plus a [window: ... next offset=B] receipt; pass next offset to page sequentially. The durable log is append-only, so recalled content is always original tokens. To find events by keyword or regex instead, use the search tool.";
 
-const SEARCH_DESCRIPTION = "Search THIS conversation's durable event log by keyword or regular expression (case-insensitive, Unicode-aware). Every event ever recorded is searchable, including content elided or truncated by compaction checkpoints — the log is append-only and untouched. Returns the matching events with their (seq N) seq numbers and the matching lines. Then call recall with a (seq N) pointer to restore any hit's full exact original content. Escape regex special characters (e.g. use \\\\( for a literal parenthesis).";
+const SEARCH_DESCRIPTION = "Search THIS conversation's durable event log by keyword or regular expression (case-insensitive, Unicode-aware). Every event ever recorded is searchable, including content elided or truncated by compaction checkpoints — the log is append-only and untouched. Returns the matching events with their (seq N) seq numbers and matching lines; single lines over 800 chars render a compact window around the match labelled [chars A-B of L] (offsets into the sanitized line). If a hit is windowed or cut by budget, call recall with type:\"seq\", id set to the seq number, and optional query (literal text) or offset to seek/page the retained text. Escape regex special characters (e.g. use \\\\( for a literal parenthesis).";
 
 const RECALL_OUTPUT = {
   schema: {
@@ -87,12 +89,24 @@ const SEARCH_OUTPUT = {
 };
 
 /** Shared execution of one typed recall request against the calling agent. */
-function executeRecall(exec, type, id, resolved) {
+function executeRecall(exec, type, id, query, offset, resolved) {
   const agent = exec.agent;
   if (agent === undefined) throw new HarnessError("recall requires a calling agent with a session", "RECALL_AGENT_REQUIRED");
   const { selections, errors } = resolveRecallReference(agent.session, type, id);
   if (errors.length > 0) throw new HarnessError(`invalid ${type} recall: ${errors.join("; ")}`, "RECALL_INVALID_SELECTION");
-  const recalled = recallSession(agent.session, selections, resolved);
+  const seekProvided = query !== undefined || offset !== undefined;
+  let windowOptions;
+  if (seekProvided) {
+    try {
+      validateRecallSeekOptions({ query, offset });
+    } catch (error) {
+      throw new HarnessError(error instanceof Error ? error.message : String(error), "RECALL_INVALID_SELECTION");
+    }
+    windowOptions = { ...(query !== undefined ? { query } : {}), ...(offset !== undefined ? { offset } : {}) };
+  }
+  const recalled = seekProvided
+    ? recallSession(agent.session, selections, resolved, windowOptions)
+    : recallSession(agent.session, selections, resolved);
   return {
     text: recalled.text,
     recalled: recalled.recalled,
@@ -124,10 +138,18 @@ export function defineRecallTool(resolved) {
         type: "string",
         required: true,
         description: 'Type-dependent reference: "3-7,15" / "seq 12" for seq; "result 3" or "3" for result; "1" / "checkpoint 1" or "seq 12345" for checkpoint.'
+      },
+      query: {
+        type: "string",
+        description: "Optional literal (non-regex, case-insensitive) substring of 1-500 chars to seek inside recalled text; returns a bounded window around the first match at/after offset."
+      },
+      offset: {
+        type: "integer",
+        description: "Optional non-negative character offset into projected message text (excluding [seq N: role] header) to seek or page from; pass [window:] next offset to read the next page."
       }
     },
     output: RECALL_OUTPUT,
-    execute: (args, exec) => executeRecall(exec, args.type, args.id, resolved),
+    execute: (args, exec) => executeRecall(exec, args.type, args.id, args.query, args.offset, resolved),
     presentCall: (args) => ({
       card: "generic",
       title: "Recall events",

@@ -7,6 +7,8 @@
 export declare const DEFAULT_MAX_SEARCH_HITS: number;
 /** Default cap on shown matching lines per hit event. */
 export declare const MAX_LINES_PER_HIT: number;
+/** Lines longer than this many chars render a match-centered window. */
+export declare const SEARCH_LONG_LINE_CHARS: number;
 
 /** A search pattern that cannot be compiled into a regular expression. */
 export declare class InvalidSearchPatternError extends Error {
