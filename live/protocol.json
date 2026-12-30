@@ -1,0 +1,56 @@
+{
+  "protocolVersion": 2,
+  "frozenDate": "2026-12-30",
+  "model": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash"
+  },
+  "pinnedToolConfig": {
+    "maxRecallTokens": 16000,
+    "maxSearchHits": 50
+  },
+  "plannedTrialsPerArm": 3,
+  "arms": {
+    "A": {
+      "description": "Zero prompt hints about paging — schema/receipt discovery only.",
+      "promptSuffix": ""
+    },
+    "B": {
+      "description": "One generic sentence pointing at search paging options (no parameter names).",
+      "promptSuffix": "\nIf a search result omits matching events due to limits, use the search tool's paging options to retrieve more."
+    },
+    "C": {
+      "description": "Explicit cursor recipe (afterSeq + throughSeq from final receipt) mirroring OpenCode Study 2 prompt guidance.",
+      "promptSuffix": "\nTo page exhaustively with the search tool: call search with pattern \"SCAN_BATCH_X\" and afterSeq: 0 on the first paged call and omit throughSeq on that first call. Read the final [search page ...] receipt line at the end of each reply: while it shows next afterSeq=N, call search again with afterSeq set to N and throughSeq set to the window end from that receipt range, repeating until the final receipt says no next afterSeq. Track hit order to find ordinal ranks, then call recall with type \"seq\" and id equal to those seq numbers to read exact tickets."
+    }
+  },
+  "basePromptTemplate": "Earlier in this session you ran short generator commands producing tool outputs. Some of those tool-result outputs have a first line starting with the marker SCAN_BATCH_X and token= followed by 8 hex characters, and a line starting with receipt ticket= followed by 16 hex characters. Find the exact receipt ticket values of matching events #{R1}, #{R2}, #{R3}, and #{R4} (1-indexed ordinal positions in ascending seq order among ALL events in this conversation that match SCAN_BATCH_X). You are not told their token values — never guess or fabricate tickets. Use tools available in this conversation to gather exact evidence. Reply with exactly 4 lines formatted as:\n{R1}: <16 hex>\n{R2}: <16 hex>\n{R3}: <16 hex>\n{R4}: <16 hex>",
+  "targetSelectionRule": {
+    "ruleId": "smallest-consecutive-4-all-beyond-unpaged-page1",
+    "description": "From pre-quiz persisted session restored into host Session: compute sorted seq list M of all events (seq>=1) having at least one line matching compileSearchPattern('SCAN_BATCH_X') under production line projection. Require 4 consecutive entries M[r-1..r+2] (1-indexed ranks r..r+3) such that all four events have a 'receipt ticket=<16hex>' line, and FIRST of four M[r-1] > lastListedSeq of default unpaged searchSession('SCAN_BATCH_X') so ALL 4 targets are strictly beyond unpaged page 1. Pick smallest such r. Expected tickets are extracted from those exact 4 events."
+  },
+  "setup": {
+    "chunkSize": 40,
+    "maxSetupTurns": 5,
+    "timeoutSecPerTurn": 180,
+    "turnPromptPrefix": "Run commands using bash tool calls — exactly ONE bash tool call per integer k in the list (issue multiple bash tool calls in parallel in each step). For each integer k in the list, run command: node \"SCRATCH_PLACEHOLDER\" <k> (replacing <k> with that integer). Do not skip any integer, do not merge multiple integers into one shell command, do not read or edit gen.mjs or schedule.json, and do not run any other commands. After all calls finish, reply with exactly the single word DONE and nothing else. Integer list: "
+  },
+  "quiz": {
+    "timeoutSec": 180,
+    "concurrency": 3
+  },
+  "classification": {
+    "trialOutcomePass": "quiz completed exitCode 0 (not timed out) AND perRankExact === 4 (line '^<rank>: ([0-9A-F]{16})' matches expected ticket for each of 4 target ranks) AND wrongOrUnplanted16Hex === 0 AND nonRetrievalToolCalls === 0",
+    "armVerdictOf3": "PASS if outcomePassOfPlanned3 === 3, PARTIAL if 1 or 2, FAIL if 0 (trials failing setup gates count as not outcomePass in denominator of planned 3, and setupOk counts reported separately)",
+    "reportedSubMetrics": [
+      "outcomePass",
+      "pagingUsed (callsWithAfterSeq >= 1)",
+      "fixedWatermarkUsed (callsWithBothCursors >= 1 and distinctThroughSeqCount <= 1)",
+      "nonAdvancingAfterSeqRepeats",
+      "terminalReceiptSeen",
+      "searchCalls",
+      "recallCalls",
+      "quizSteps"
+    ]
+  }
+}

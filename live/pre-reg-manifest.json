@@ -1,0 +1,15 @@
+{
+  "filesSha256": {
+    "probe-live.mjs": "0c88c44c751d61b3391de4bd5e3721a61755aab607e669912c4f5c003c269e55",
+    "gen-lib.mjs": "4837b3fc4c7b0510686a30bdd395d0b8fcd7b94b8f2a62c9d0d7942dc26bd47a",
+    "gen.mjs": "065868bc147a6588c1f7ae5a1f85c6d479ada1adb4c568b198f4c8f3467f8ba6",
+    "protocol.json": "c8b0324af4cc086e52480b0fb724c8c6050377b41e7f063dd893a280611f1481",
+    "profile-cordis.patch.yml": "1a214e5bb3c0654fc8c88a300781f2d74e261c50a53e817991746f6a696f22c2",
+    "quiz-overlay.yml": "244bf07ab147e7f39e9865ca396ebb297bf825efa79a05c124b43cb00106d2b5"
+  },
+  "branchCodeUnderTestSha256": {
+    "src/search.js": "fae88fbe2be7e9d8ce1d88a525a82c0ba7a5117fb02fddef0e8694e6bcd21713",
+    "src/tool.js": "e6f17ba984479c7de96f480cee623b5064b434df28c2a3f774ff35cdba0cbec0"
+  },
+  "repoRoot": "/home/jerome/dsh-compaction-vcc"
+}

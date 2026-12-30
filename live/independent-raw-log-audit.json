@@ -1,0 +1,124 @@
+{
+  "preRegCommit": "fd5224f66307404a98555fff4f7158f31f25861f",
+  "trialsChecked": 9,
+  "mismatches": 0,
+  "perTrial": [
+    {
+      "label": "A-1",
+      "ok": true,
+      "raw": {
+        "searchCalls": 2,
+        "afterSeqCalls": 2,
+        "bothCursorCalls": 1,
+        "recallCalls": 4,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "A-2",
+      "ok": true,
+      "raw": {
+        "searchCalls": 2,
+        "afterSeqCalls": 1,
+        "bothCursorCalls": 0,
+        "recallCalls": 4,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "A-3",
+      "ok": true,
+      "raw": {
+        "searchCalls": 2,
+        "afterSeqCalls": 2,
+        "bothCursorCalls": 1,
+        "recallCalls": 4,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "B-1",
+      "ok": true,
+      "raw": {
+        "searchCalls": 2,
+        "afterSeqCalls": 2,
+        "bothCursorCalls": 1,
+        "recallCalls": 1,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "B-2",
+      "ok": true,
+      "raw": {
+        "searchCalls": 3,
+        "afterSeqCalls": 3,
+        "bothCursorCalls": 2,
+        "recallCalls": 0,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "B-3",
+      "ok": true,
+      "raw": {
+        "searchCalls": 2,
+        "afterSeqCalls": 2,
+        "bothCursorCalls": 1,
+        "recallCalls": 1,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "C-1",
+      "ok": true,
+      "raw": {
+        "searchCalls": 6,
+        "afterSeqCalls": 6,
+        "bothCursorCalls": 5,
+        "recallCalls": 4,
+        "otherToolCalls": 0,
+        "assistantMsgs": 8,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "C-2",
+      "ok": true,
+      "raw": {
+        "searchCalls": 2,
+        "afterSeqCalls": 2,
+        "bothCursorCalls": 1,
+        "recallCalls": 4,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    },
+    {
+      "label": "C-3",
+      "ok": true,
+      "raw": {
+        "searchCalls": 2,
+        "afterSeqCalls": 2,
+        "bothCursorCalls": 1,
+        "recallCalls": 4,
+        "otherToolCalls": 0,
+        "assistantMsgs": 4,
+        "quizStartSeq": 1245
+      }
+    }
+  ]
+}

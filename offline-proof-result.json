@@ -1,0 +1,128 @@
+{
+  "kind": "dsh-compaction-vcc-fixed-window-afterSeq-proof",
+  "config": {
+    "maxRecallTokens": 16000,
+    "maxSearchHits": 50
+  },
+  "corpus": {
+    "hostDshSessionVersion": "0.4.0-rc.2",
+    "discoveredLogs": 800,
+    "sampledPaths": 250,
+    "restoreOk": 239,
+    "restoreFailed": 11,
+    "restoreFailureReasonsNormalized": {
+      "seed user/message at index N lacks an identified message": 11
+    },
+    "persistedEventCountQuantiles": {
+      "min": 9,
+      "p25": 38,
+      "p50": 54,
+      "p75": 81,
+      "max": 12489
+    }
+  },
+  "runsExecutedForDeterminismCheck": 2,
+  "deterministicDoubleRunIdentical": true,
+  "failureCount": 0,
+  "staticFailuresSample": [],
+  "liveStressError": null,
+  "summary": {
+    "realOverflowPairsAcrossAllRestored": 67,
+    "syntheticSupplementStaticCases": 0,
+    "overflowPairsAcrossAllRestored": 67,
+    "distinctSessionsWithOverflow": 16,
+    "walkATotal": 67,
+    "walkAPass": 67,
+    "walkBTotal": 67,
+    "walkBPass": 67,
+    "walkATotalPages": 364,
+    "walkATotalListedPositions": 16231,
+    "rankTargetsChecked": 67,
+    "rankTargetsExactAndRecalled": 67,
+    "ranksBeyondPage1Count": 67,
+    "ranksBeyondPage1ProvenMultiPage": 67
+  },
+  "liveSessionContinuousAppendStress": {
+    "realCandidateSessionsUsed": 8,
+    "syntheticCandidateSessionsUsed": 0,
+    "candidateSessionsUsed": 8,
+    "runs": 16,
+    "passes": 16,
+    "totalPagesAcrossRuns": 799
+  },
+  "walkTimingsMsIncludingOracleChecks": {
+    "mean": 162.9,
+    "p50": 56,
+    "p95": 637.1,
+    "max": 1427
+  },
+  "searchOnlyTimingsMsWalkA": {
+    "mean": 162.4,
+    "p50": 55.5,
+    "p95": 635.6,
+    "max": 1424.7
+  },
+  "perPattern": [
+    {
+      "pattern": "error",
+      "sessionsRestored": 239,
+      "sessionsWithMatches": 228,
+      "unpagedOverflowSessions": 16,
+      "unpagedOverflowPct": 6.7,
+      "budgetBoundOverflowCasesAmongAll": 0,
+      "overflowMedianTotalMatches": 126,
+      "overflowMaxTotalMatches": 756
+    },
+    {
+      "pattern": "function",
+      "sessionsRestored": 239,
+      "sessionsWithMatches": 232,
+      "unpagedOverflowSessions": 11,
+      "unpagedOverflowPct": 4.6,
+      "budgetBoundOverflowCasesAmongAll": 0,
+      "overflowMedianTotalMatches": 152,
+      "overflowMaxTotalMatches": 538
+    },
+    {
+      "pattern": "const",
+      "sessionsRestored": 239,
+      "sessionsWithMatches": 233,
+      "unpagedOverflowSessions": 13,
+      "unpagedOverflowPct": 5.4,
+      "budgetBoundOverflowCasesAmongAll": 0,
+      "overflowMedianTotalMatches": 306,
+      "overflowMaxTotalMatches": 1134
+    },
+    {
+      "pattern": "export",
+      "sessionsRestored": 239,
+      "sessionsWithMatches": 227,
+      "unpagedOverflowSessions": 10,
+      "unpagedOverflowPct": 4.2,
+      "budgetBoundOverflowCasesAmongAll": 0,
+      "overflowMedianTotalMatches": 153,
+      "overflowMaxTotalMatches": 602
+    },
+    {
+      "pattern": "TODO|FIXME",
+      "sessionsRestored": 239,
+      "sessionsWithMatches": 198,
+      "unpagedOverflowSessions": 5,
+      "unpagedOverflowPct": 2.1,
+      "budgetBoundOverflowCasesAmongAll": 0,
+      "overflowMedianTotalMatches": 75,
+      "overflowMaxTotalMatches": 210
+    },
+    {
+      "pattern": "import",
+      "sessionsRestored": 239,
+      "sessionsWithMatches": 221,
+      "unpagedOverflowSessions": 12,
+      "unpagedOverflowPct": 5,
+      "budgetBoundOverflowCasesAmongAll": 0,
+      "overflowMedianTotalMatches": 203,
+      "overflowMaxTotalMatches": 904
+    }
+  ],
+  "verdict": "PASS"
+}

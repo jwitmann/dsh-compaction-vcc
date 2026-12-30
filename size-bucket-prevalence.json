@@ -1,0 +1,61 @@
+{
+  "hostDshSessionVersion": "0.4.0-rc.2",
+  "config": {
+    "maxRecallTokens": 16000,
+    "maxSearchHits": 50
+  },
+  "patterns": [
+    "error",
+    "function",
+    "const",
+    "import",
+    "TODO|FIXME",
+    "export"
+  ],
+  "discoveredLogs": 800,
+  "restoredCount": 763,
+  "restoreFailedCount": 37,
+  "totalAnyPatternOverflowSessions": 49,
+  "buckets": [
+    {
+      "range": "<200",
+      "n": 689,
+      "anyPatternOverflowCount": 2,
+      "anyPatternOverflowPct": 0.3,
+      "compactedCount": 105,
+      "compactedPct": 15.2,
+      "errorOverflowCount": 1,
+      "errorOverflowPct": 0.1
+    },
+    {
+      "range": "200-499",
+      "n": 32,
+      "anyPatternOverflowCount": 9,
+      "anyPatternOverflowPct": 28.1,
+      "compactedCount": 19,
+      "compactedPct": 59.4,
+      "errorOverflowCount": 5,
+      "errorOverflowPct": 15.6
+    },
+    {
+      "range": "500-1999",
+      "n": 27,
+      "anyPatternOverflowCount": 23,
+      "anyPatternOverflowPct": 85.2,
+      "compactedCount": 20,
+      "compactedPct": 74.1,
+      "errorOverflowCount": 19,
+      "errorOverflowPct": 70.4
+    },
+    {
+      "range": ">=2000",
+      "n": 15,
+      "anyPatternOverflowCount": 15,
+      "anyPatternOverflowPct": 100,
+      "compactedCount": 15,
+      "compactedPct": 100,
+      "errorOverflowCount": 15,
+      "errorOverflowPct": 100
+    }
+  ]
+}

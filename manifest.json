@@ -1,0 +1,30 @@
+{
+  "description": "Content-addressed manifest for afterSeq PR evidence bundle. sha256(manifest.json) is quoted in PR body.",
+  "originalRunPreRegCommitForTimelineAudit": "fd5224f66307404a98555fff4f7158f31f25861f",
+  "allBundleFilesSha256": {
+    "README.md": "a7450dacf7ed143aff2890c5684067f8b6892883c29746854233f85651763712",
+    "live/PRE-REG-HISTORY.md": "9807eef988334d6e8ae087368bb8891893945ab5ab4239d359183c208857459c",
+    "live/frozen-profile-config/cordis.patch.yml": "1a214e5bb3c0654fc8c88a300781f2d74e261c50a53e817991746f6a696f22c2",
+    "live/frozen-profile-config/cordis.yml": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e",
+    "live/frozen-profile-config/package.json": "f65209026b78c0dfff621fd9dd3c162672def88b2f50a344815ae8fecc12d280",
+    "live/frozen-profile-config/pnpm-workspace.yaml": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba",
+    "live/frozen-profile-config/quiz-overlay.yml": "244bf07ab147e7f39e9865ca396ebb297bf825efa79a05c124b43cb00106d2b5",
+    "live/gen-lib.mjs": "4837b3fc4c7b0510686a30bdd395d0b8fcd7b94b8f2a62c9d0d7942dc26bd47a",
+    "live/gen.mjs": "065868bc147a6588c1f7ae5a1f85c6d479ada1adb4c568b198f4c8f3467f8ba6",
+    "live/independent-raw-log-audit.json": "9f05bc777741ac2546012c3655443ccaa1eaad3c61ec2dc73ebf0a49407a18fb",
+    "live/live-pilot-results.json": "efc1895a789088a67bd593c7138d908b89bb8190efa01887d8fd4982bda3dd80",
+    "live/original-frozen-probe-live.mjs": "0c88c44c751d61b3391de4bd5e3721a61755aab607e669912c4f5c003c269e55",
+    "live/pre-reg-history-evidence/final-pre-reg-commit.txt": "fc0e72b48fe92e5bd2dc9414ee4e121cc8bbefcbef1fa0d3a585a5c71aefbfb8",
+    "live/pre-reg-history-evidence/pre-reg-1-zero-call-results.json": "532b375bc5eb3bf34d5f43c663c0a2cae23f552d381f35ce93e06c592d313a6c",
+    "live/pre-reg-history-evidence/pre-reg-2-setup-only-summary.json": "3c41281bf78038318a94e6dca9463b8a0090320b93f6cc79c35d2c17a524fa41",
+    "live/pre-reg-history-evidence/pre-reg-3-zero-quiz-results.json": "34d8f59f4649de0e8483f47b7b4e31379565f03e9dff1a254b7094acb93a3e17",
+    "live/pre-reg-manifest.json": "e75007a7fe45bde1e4d8a472d2222671df73e8f84de1ba3b3722f56f7cbe3b66",
+    "live/protocol.json": "c8b0324af4cc086e52480b0fb724c8c6050377b41e7f063dd893a280611f1481",
+    "live/raw-quiz-tool-calls-and-result-digests.json": "74d5233d283abdf9fff0a5ebb3f5ca4cdb8d7614b2a2c3069bb354a799d356b4",
+    "live/rerun-live-probe.mjs": "2332b84d56d716593c2712aa8569ea98ec0e671af0dd27d1bae4199fef42e72b",
+    "live/verify-live-evidence.mjs": "47478dbeb29833d808f17348c6e1439a69c6c30d682442d807927ab695d1f35a",
+    "offline-proof-result.json": "9c5513d61d86075821494f012460f12f04a8126e9e3272c1a096ccf0e3ac5475",
+    "prove-afterseq.mjs": "0632ec23e4aa8960a02b365aa9ae5fc0e0b02d39bcb20bd0e0f29f859a747599",
+    "size-bucket-prevalence.json": "231c6f6715787dcefee8743e366d89b641c685f711f41267808ba168855c5359"
+  }
+}

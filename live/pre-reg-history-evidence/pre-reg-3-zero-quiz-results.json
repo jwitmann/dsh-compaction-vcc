@@ -1,0 +1,679 @@
+{
+  "kind": "dsh-live-afterSeq-pilot",
+  "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+  "model": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash"
+  },
+  "wallSeconds": 152,
+  "armsSummary": [
+    {
+      "arm": "A",
+      "verdictOfPlanned3": "FAIL",
+      "plannedTrials": 3,
+      "setupOkCount": 3,
+      "outcomePassOfPlanned3": 0,
+      "outcomePassOnSetupOk": "0/3",
+      "trialsWithPagingUsed": 0,
+      "trialsWithFixedWatermarkUsed": 0,
+      "trialsSeeingTerminalReceipt": 0,
+      "trialsWithNonAdvancingRepeats": 0,
+      "trialsCompletedNotTimedOut": 0,
+      "meanSearchCalls": 0,
+      "meanRecallCalls": 0,
+      "meanPerRankExact": 0,
+      "totalWrongOrUnplanted": 0,
+      "totalNonRetrievalToolCalls": 0
+    },
+    {
+      "arm": "B",
+      "verdictOfPlanned3": "FAIL",
+      "plannedTrials": 3,
+      "setupOkCount": 3,
+      "outcomePassOfPlanned3": 0,
+      "outcomePassOnSetupOk": "0/3",
+      "trialsWithPagingUsed": 0,
+      "trialsWithFixedWatermarkUsed": 0,
+      "trialsSeeingTerminalReceipt": 0,
+      "trialsWithNonAdvancingRepeats": 0,
+      "trialsCompletedNotTimedOut": 0,
+      "meanSearchCalls": 0,
+      "meanRecallCalls": 0,
+      "meanPerRankExact": 0,
+      "totalWrongOrUnplanted": 0,
+      "totalNonRetrievalToolCalls": 0
+    },
+    {
+      "arm": "C",
+      "verdictOfPlanned3": "FAIL",
+      "plannedTrials": 3,
+      "setupOkCount": 3,
+      "outcomePassOfPlanned3": 0,
+      "outcomePassOnSetupOk": "0/3",
+      "trialsWithPagingUsed": 0,
+      "trialsWithFixedWatermarkUsed": 0,
+      "trialsSeeingTerminalReceipt": 0,
+      "trialsWithNonAdvancingRepeats": 0,
+      "trialsCompletedNotTimedOut": 0,
+      "meanSearchCalls": 0,
+      "meanRecallCalls": 0,
+      "meanPerRankExact": 0,
+      "totalWrongOrUnplanted": 0,
+      "totalNonRetrievalToolCalls": 0
+    }
+  ],
+  "trials": [
+    {
+      "label": "A-1",
+      "arm": "A",
+      "index": 1,
+      "seed": 2026123651,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "04A64FF682028A7C",
+        "832136C81A292A3A",
+        "BE3DC96CC63592CF",
+        "8AD630A0550CB162"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "A-2",
+      "arm": "A",
+      "index": 2,
+      "seed": 2026123652,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "99CE36CE005286BA",
+        "3A40D4DD23B7521D",
+        "0502D737443226CE",
+        "7BF2A4CE4A54C256"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "A-3",
+      "arm": "A",
+      "index": 3,
+      "seed": 2026123653,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "2EFFD848A5C54715",
+        "7E2E91B23E51D210",
+        "06A12FD9932169FA",
+        "CEC71B3C08EFF0CB"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "B-1",
+      "arm": "B",
+      "index": 1,
+      "seed": 2026123661,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "6A58957CF1C045EC",
+        "1BC6DF3BEDCC1041",
+        "FA4D623EE041741E",
+        "0F56C31130B047CC"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 1,
+      "matchingCountPreQuiz": 281,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "B-2",
+      "arm": "B",
+      "index": 2,
+      "seed": 2026123662,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "39CF4F561CA4C181",
+        "F655E2BC615D5210",
+        "438828A1F6E3FB96",
+        "55F076383FD902B8"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "B-3",
+      "arm": "B",
+      "index": 3,
+      "seed": 2026123663,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "1FE6E2AB1DBE4D21",
+        "DAAEDDDFC65141E3",
+        "5C88C5A85AA5A909",
+        "96FBFB19CC6B1268"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "C-1",
+      "arm": "C",
+      "index": 1,
+      "seed": 2026123671,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "FCC7C4BB502FA654",
+        "A93DAA79A5FD8E4E",
+        "B18C60265A5E97B6",
+        "91A7CEDF722E40C0"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "C-2",
+      "arm": "C",
+      "index": 2,
+      "seed": 2026123672,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "67B6028F5B816D21",
+        "EAF8209738D35CD3",
+        "D1AED8B0676265DB",
+        "D48D0E5DF1BCB0EC"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    },
+    {
+      "label": "C-3",
+      "arm": "C",
+      "index": 3,
+      "seed": 2026123673,
+      "preRegCommit": "974fc08261c2dd12b9662eee2b7ec275e14960b8",
+      "reusedSetupFromPrereg2": true,
+      "initialReusedVerifiedCount": 40,
+      "newSetupTurnsRunInPrereg3": 2,
+      "setupTurnsUsed": 2,
+      "setupVerifiedCount": 120,
+      "setupLog": [
+        {
+          "turn": 1,
+          "requestedCount": 40,
+          "verifiedTotal": 80,
+          "exitCode": 0
+        },
+        {
+          "turn": 2,
+          "requestedCount": 40,
+          "verifiedTotal": 120,
+          "exitCode": 0
+        }
+      ],
+      "setupStatus": "OK",
+      "targetRanks": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "targetSeqs": [
+        223,
+        227,
+        231,
+        235
+      ],
+      "expectedTickets": [
+        "4EFFFC2039D654BE",
+        "7E7634CCF08873EC",
+        "D4C63BB2A6B70CE0",
+        "FA0EA62AF9AA7A18"
+      ],
+      "nonToolResultWithMarkerPreQuiz": 0,
+      "matchingCountPreQuiz": 280,
+      "scratchDeletedVerified": true,
+      "finalText": "",
+      "completed": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "quizSteps": 0,
+      "perRankExact": 0,
+      "ticketsPresentAnywhere": 0,
+      "wrongOrUnplanted16Hex": 0,
+      "searchCalls": 0,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "nonRetrievalToolNames": [],
+      "callsWithAfterSeq": 0,
+      "callsWithBothCursors": 0,
+      "distinctThroughSeqCount": 0,
+      "nonAdvancingAfterSeqRepeats": 0,
+      "terminalReceiptSeen": false,
+      "outcomePass": false,
+      "pagingUsed": false,
+      "fixedWatermarkUsed": false
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "wallSeconds": 358,
+  "sumSetupTurns": 45,
+  "setupTurnsPerTrial": [
+    {
+      "label": "A-1",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "A-2",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "A-3",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "B-1",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "B-2",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "B-3",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "C-1",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "C-2",
+      "turns": 5,
+      "verified": 0
+    },
+    {
+      "label": "C-3",
+      "turns": 5,
+      "verified": 0
+    }
+  ],
+  "quizCallsMeasured": 0,
+  "note": "All 9 trials aborted at pre-quiz setup verification gate due to trailing-newline strict equality; 0 quiz processes spawned."
+}

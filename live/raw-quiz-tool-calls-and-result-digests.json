@@ -1,0 +1,931 @@
+[
+  {
+    "label": "A-1",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_00_na5key699qa6gzk9qfcril7o",
+        "name": "search",
+        "arguments": "{\"afterSeq\":0,\"pattern\":\"SCAN_BATCH_X\"}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_d3a077ea24ca4076a45ef5f1",
+        "name": "search",
+        "arguments": "{\"afterSeq\":231,\"pattern\":\"SCAN_BATCH_X\",\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_00_66zea3f9rs04gv2wkz966f8z",
+        "name": "recall",
+        "arguments": "{\"id\":\"235\",\"type\":\"seq\"}"
+      },
+      {
+        "seq": 1262,
+        "callId": "call_01_4cafi7dkcd1gh8w3hw3pyw49",
+        "name": "recall",
+        "arguments": "{\"id\":\"239\",\"type\":\"seq\"}"
+      },
+      {
+        "seq": 1264,
+        "callId": "call_02_la6et2r5p7rsd2l5glmcsc0v",
+        "name": "recall",
+        "arguments": "{\"id\":\"243\",\"type\":\"seq\"}"
+      },
+      {
+        "seq": 1266,
+        "callId": "call_03_pk947s8w8qnp860w5gl5x721",
+        "name": "recall",
+        "arguments": "{\"id\":\"247\",\"type\":\"seq\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_00_na5key699qa6gzk9qfcril7o",
+        "textLength": 2631,
+        "textSha256": "43d06fc4edd659ee37d31578544dd91cd27554750be0bff9afc413ea9233b794",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=247C23CC\n\n",
+        "tail": "SCAN_BATCH_X token=A20BF8E3\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=E14CF7B3\n\n[search page: 50 listed, 234 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_d3a077ea24ca4076a45ef5f1",
+        "textLength": 2656,
+        "textSha256": "6ee23eb2805a9e1fc637c540dab272de0a6b9b9ba695f2636ec0ef66733c8112",
+        "head": "[search \"SCAN_BATCH_X\": 234 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=855122B",
+        "tail": "AN_BATCH_X token=AEEF7D17\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=2A493961\n\n[search page: 50 listed, 184 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_00_66zea3f9rs04gv2wkz966f8z",
+        "textLength": 2620,
+        "textSha256": "4f651409e3006a3483a96bb8945bdbafac6ca7299709a5d8e37a1cebb4b6a800",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=855122BA\nsegment header 0E5C31B3\nreceipt ticket=8AD630A0550CB162\nbody segment AD8E6B ",
+        "tail": "nk alpha beta gamma\nbody segment 2CB884 neutral words payload data chunk alpha beta gamma\nbody segment 502461 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1263,
+        "callId": "call_01_4cafi7dkcd1gh8w3hw3pyw49",
+        "textLength": 380,
+        "textSha256": "f1a4c976e0603d7ab195984f6b52d384dcf6ec23e7418154e45f2df2225ff526",
+        "head": "[seq 239: tool]\nSCAN_BATCH_X token=65F88C26\nsegment header 582DC833\nreceipt ticket=A58BBB120AA617E7\nbody segment 5F0183 ",
+        "tail": "nk alpha beta gamma\nbody segment 3752D5 neutral words payload data chunk alpha beta gamma\nbody segment 42D22B neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1265,
+        "callId": "call_02_la6et2r5p7rsd2l5glmcsc0v",
+        "textLength": 730,
+        "textSha256": "07831bfaca1b56b2cddf20c78fb30f76e4402166a8addb71c208f9891b5db046",
+        "head": "[seq 243: tool]\nSCAN_BATCH_X token=457EA4B6\nsegment header 52EA456E\nreceipt ticket=315965F600F7D8BC\nbody segment 58872D ",
+        "tail": "nk alpha beta gamma\nbody segment 189B17 neutral words payload data chunk alpha beta gamma\nbody segment 5FB7DA neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1267,
+        "callId": "call_03_pk947s8w8qnp860w5gl5x721",
+        "textLength": 450,
+        "textSha256": "47fbd2b13b7521f3e5a9a10aa7a4a4a5e1d902366cd30fb17eaefd3921f85655",
+        "head": "[seq 247: tool]\nSCAN_BATCH_X token=9AEAB5A9\nsegment header 32DB3527\nreceipt ticket=05247CAF92169609\nbody segment 52517D ",
+        "tail": "nk alpha beta gamma\nbody segment A5D71B neutral words payload data chunk alpha beta gamma\nbody segment DB0EF3 neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: 8AD630A0550CB162\n52: A58BBB120AA617E7\n53: 315965F600F7D8BC\n54: 05247CAF92169609",
+    "expectedTickets": [
+      "8AD630A0550CB162",
+      "A58BBB120AA617E7",
+      "315965F600F7D8BC",
+      "05247CAF92169609"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "A-2",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_5a96d230b46940779d1225d5",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\"}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_d265d8328b5848409f066bf0",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":175}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_9049d042025e473b9bfa7d53",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"235\"}"
+      },
+      {
+        "seq": 1262,
+        "callId": "call_43bc518780a44ce2a7278638",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"239\"}"
+      },
+      {
+        "seq": 1264,
+        "callId": "call_63fb0b0907a84b7bab369434",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"243\"}"
+      },
+      {
+        "seq": 1266,
+        "callId": "call_5ad1ceb2e17c4fb18d9ee7db",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"247\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_5a96d230b46940779d1225d5",
+        "textLength": 2859,
+        "textSha256": "e2efd72560dec6124231048a95a6ea2bf51a141e5bc1bc3f0486cff597dba484",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s)]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=9125DF90\n\n[seq 23: tool]\n  1: SCA",
+        "tail": "ch or cut by budget; call recall with type:\"seq\", id:\"<seq>\" and optional query:\"<literal text>\" or offset:<char offset> (follow [window:] next offset to page)]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_d265d8328b5848409f066bf0",
+        "textLength": 2656,
+        "textSha256": "53a804b7c01f2c932646ce53a77dd3a239144a77d250f41b93283d75f48112c1",
+        "head": "[search \"SCAN_BATCH_X\": 247 matching event(s) in seq range (175, 1255]]\n\n[seq 195: tool]\n  1: SCAN_BATCH_X token=9125DF9",
+        "tail": "AN_BATCH_X token=1D0D65E9\n\n[seq 407: tool]\n  1: SCAN_BATCH_X token=CAF1EFBA\n\n[search page: 50 listed, 197 remaining in seq range (175, 1255]; next afterSeq=407]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_9049d042025e473b9bfa7d53",
+        "textLength": 380,
+        "textSha256": "65469da6352bbd3fc61e78578c547908b1d75699c5b6e26d61d2946deedceae3",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=FFCC4A8C\nsegment header 633CF1FD\nreceipt ticket=7BF2A4CE4A54C256\nbody segment 69227F ",
+        "tail": "nk alpha beta gamma\nbody segment C94E23 neutral words payload data chunk alpha beta gamma\nbody segment 4584CB neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1263,
+        "callId": "call_43bc518780a44ce2a7278638",
+        "textLength": 310,
+        "textSha256": "df21b28119586dad1c0f655e27e7c5089c5d04e9a949d870674ee3d72bd14d3d",
+        "head": "[seq 239: tool]\nSCAN_BATCH_X token=F788D31F\nsegment header A56153EC\nreceipt ticket=497BC1C43C9E948E\nbody segment CFEF4F ",
+        "tail": "nk alpha beta gamma\nbody segment 8F238E neutral words payload data chunk alpha beta gamma\nbody segment 5FBE71 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1265,
+        "callId": "call_63fb0b0907a84b7bab369434",
+        "textLength": 450,
+        "textSha256": "e7d068d854661b97ecf297bc9e2deec2400b24ae8ee733ff1a36718fe179e552",
+        "head": "[seq 243: tool]\nSCAN_BATCH_X token=AEE08091\nsegment header 7B20741E\nreceipt ticket=3C0C2BB002D09685\nbody segment 475EFF ",
+        "tail": "nk alpha beta gamma\nbody segment 578DEC neutral words payload data chunk alpha beta gamma\nbody segment 4E9F04 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1267,
+        "callId": "call_5ad1ceb2e17c4fb18d9ee7db",
+        "textLength": 450,
+        "textSha256": "3ec02d955697a7d354d2f2e2c12787426f02b01bfe39db2eef0f88df9d1a3658",
+        "head": "[seq 247: tool]\nSCAN_BATCH_X token=B3B92AD7\nsegment header 37E6C5B5\nreceipt ticket=738687CC261E3A59\nbody segment CF6059 ",
+        "tail": "nk alpha beta gamma\nbody segment D82AA5 neutral words payload data chunk alpha beta gamma\nbody segment 37FC84 neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: 7BF2A4CE4A54C256\n52: 497BC1C43C9E948E\n53: 3C0C2BB002D09685\n54: 738687CC261E3A59",
+    "expectedTickets": [
+      "7BF2A4CE4A54C256",
+      "497BC1C43C9E948E",
+      "3C0C2BB002D09685",
+      "738687CC261E3A59"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "A-3",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_4a10f33cb7dd41e0a864107e",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":0}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_438ae258a9794e819b891153",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":231,\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_457f5ab9789d4e5a8d3af1cb",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"235\"}"
+      },
+      {
+        "seq": 1262,
+        "callId": "call_2eb46972736446f5b5468181",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"239\"}"
+      },
+      {
+        "seq": 1264,
+        "callId": "call_abbcf54ff9ab4dd7a3e6d6ce",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"243\"}"
+      },
+      {
+        "seq": 1266,
+        "callId": "call_dc881a2e53f44c33bf575592",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"247\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_4a10f33cb7dd41e0a864107e",
+        "textLength": 2631,
+        "textSha256": "36969967bd11369d51cb5d35211538c48981d39453427fdb220a127a4c853bab",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=DEC413C6\n\n",
+        "tail": "SCAN_BATCH_X token=399FADDF\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=2BC0081A\n\n[search page: 50 listed, 234 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_438ae258a9794e819b891153",
+        "textLength": 2656,
+        "textSha256": "87ed4345364d94e24ecc22c563349a5558bfc0bd724c4589025f9254d14f43ab",
+        "head": "[search \"SCAN_BATCH_X\": 234 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=40369C9",
+        "tail": "AN_BATCH_X token=6C759A39\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=1C074C15\n\n[search page: 50 listed, 184 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_457f5ab9789d4e5a8d3af1cb",
+        "textLength": 380,
+        "textSha256": "7b7d4419eabb5aa09336cb3fb5f940fa318f9bf271e96348c871f5d6bb4bf5e5",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=40369C9E\nsegment header 90181687\nreceipt ticket=CEC71B3C08EFF0CB\nbody segment 32DAAB ",
+        "tail": "nk alpha beta gamma\nbody segment 137D7B neutral words payload data chunk alpha beta gamma\nbody segment A6F67D neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1263,
+        "callId": "call_2eb46972736446f5b5468181",
+        "textLength": 310,
+        "textSha256": "4632b57fec8ab9c39b5a4b03f794acacf67bdf04fdfd88d836b2b0aaaa9bf4c1",
+        "head": "[seq 239: tool]\nSCAN_BATCH_X token=A09BE8DF\nsegment header F9DAEE62\nreceipt ticket=E89A60597827FEF0\nbody segment 2D9B57 ",
+        "tail": "nk alpha beta gamma\nbody segment 714DED neutral words payload data chunk alpha beta gamma\nbody segment 2C6686 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1265,
+        "callId": "call_abbcf54ff9ab4dd7a3e6d6ce",
+        "textLength": 450,
+        "textSha256": "32aa33323074346d7fc525d2575f86b95bb1057ea85b8725074ca09cc465b6ca",
+        "head": "[seq 243: tool]\nSCAN_BATCH_X token=15AAEA3C\nsegment header 7E9E7674\nreceipt ticket=9F8238B6110A60F2\nbody segment 100821 ",
+        "tail": "nk alpha beta gamma\nbody segment BF9C96 neutral words payload data chunk alpha beta gamma\nbody segment 49CA8A neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1267,
+        "callId": "call_dc881a2e53f44c33bf575592",
+        "textLength": 730,
+        "textSha256": "a3ddc7e072e982603aea6ffee077f674a5647325b57ca077ba1bf985560c3b2a",
+        "head": "[seq 247: tool]\nSCAN_BATCH_X token=7F605B7E\nsegment header A261EEEC\nreceipt ticket=5AE96A0CF6005097\nbody segment 385836 ",
+        "tail": "nk alpha beta gamma\nbody segment EB2AF8 neutral words payload data chunk alpha beta gamma\nbody segment DFEE54 neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: CEC71B3C08EFF0CB\n52: E89A60597827FEF0\n53: 9F8238B6110A60F2\n54: 5AE96A0CF6005097",
+    "expectedTickets": [
+      "CEC71B3C08EFF0CB",
+      "E89A60597827FEF0",
+      "9F8238B6110A60F2",
+      "5AE96A0CF6005097"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "B-1",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_6759a01a2c3841daa240782d",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":0}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_de442f55c21d4aa1a9da5c70",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":231,\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_0980b2a40070433a83155329",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"235,239,243,247\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_6759a01a2c3841daa240782d",
+        "textLength": 2631,
+        "textSha256": "0202eb820a81ea5a4afa0c50a770f50527df2135c7f8c057dc4884ba3bb45a1f",
+        "head": "[search \"SCAN_BATCH_X\": 285 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=4ECD2B0A\n\n",
+        "tail": "SCAN_BATCH_X token=AC855323\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=AE82EA06\n\n[search page: 50 listed, 235 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_de442f55c21d4aa1a9da5c70",
+        "textLength": 2656,
+        "textSha256": "5446b4e2b465f298c6ea0f318b36b4b3f6fbbebd9671592cf76f7427c5878ed7",
+        "head": "[search \"SCAN_BATCH_X\": 235 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=DAF0978",
+        "tail": "AN_BATCH_X token=BABBE1CB\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=4F699A3B\n\n[search page: 50 listed, 185 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_0980b2a40070433a83155329",
+        "textLength": 6986,
+        "textSha256": "0760a8243b05d2bee4da151ffda1150d2ccd98fb4e80d5e8dd1913a400c9ee3a",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=DAF09784\nsegment header DF6327BB\nreceipt ticket=0F56C31130B047CC\nbody segment 5AD26D ",
+        "tail": "nk alpha beta gamma\nbody segment CE46DF neutral words payload data chunk alpha beta gamma\nbody segment 8D9383 neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: 0F56C31130B047CC\n52: 656A78D349E4F250\n53: E275F26D74629723\n54: 5D4624388D7EE33A",
+    "expectedTickets": [
+      "0F56C31130B047CC",
+      "656A78D349E4F250",
+      "E275F26D74629723",
+      "5D4624388D7EE33A"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "B-2",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_72708148abc644c295cda685",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":0}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_2814375371384586819937e8",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":231,\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_07b8c3b45ab9416789e7df25",
+        "name": "search",
+        "arguments": "{\"pattern\":\"receipt ticket=\",\"afterSeq\":234,\"throughSeq\":247}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_72708148abc644c295cda685",
+        "textLength": 2631,
+        "textSha256": "d3a7a2441c53dae17a3cf04074af72609346e028dc384b16a5f701044e71b1d2",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=0BAD38CD\n\n",
+        "tail": "SCAN_BATCH_X token=DFC952AC\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=1CDBDE2A\n\n[search page: 50 listed, 234 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_2814375371384586819937e8",
+        "textLength": 2656,
+        "textSha256": "53a0e862c9ee0b63e8163c6d4115079cb1cefb7bdb0c3629f3280c7cb83d81d4",
+        "head": "[search \"SCAN_BATCH_X\": 234 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=A521E1E",
+        "tail": "AN_BATCH_X token=0C55831F\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=303A7AE4\n\n[search page: 50 listed, 184 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_07b8c3b45ab9416789e7df25",
+        "textLength": 366,
+        "textSha256": "de1820173fba0d641b912753d7cc5f743b8946167b5a5286be6421429b3490c7",
+        "head": "[search \"receipt ticket=\": 4 matching event(s) in seq range (234, 247]]\n\n[seq 235: tool]\n  3: receipt ticket=55F076383FD",
+        "tail": "ipt ticket=C148B309D582AF6E\n\n[seq 247: tool]\n  3: receipt ticket=C8E878F70999E0A1\n\n[search page complete: 0 remaining in seq range (234, 247]; no next afterSeq]"
+      }
+    ],
+    "finalText": "51: 55F076383FD902B8\n52: 21E3348D816CAA47\n53: C148B309D582AF6E\n54: C8E878F70999E0A1",
+    "expectedTickets": [
+      "55F076383FD902B8",
+      "21E3348D816CAA47",
+      "C148B309D582AF6E",
+      "C8E878F70999E0A1"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "B-3",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_7700551791ab44eea93de825",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":0}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_4c09c5c51a7a42f6910d7c84",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":231,\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_500874f616b64e80a3581100",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"235,239,243,247\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_7700551791ab44eea93de825",
+        "textLength": 2631,
+        "textSha256": "a6de27979576d1c1511852c90652f12fab095bd0cb6c00b3de53f79783ec373f",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=BAA8CBDC\n\n",
+        "tail": "SCAN_BATCH_X token=D736518C\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=F823504D\n\n[search page: 50 listed, 234 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_4c09c5c51a7a42f6910d7c84",
+        "textLength": 2656,
+        "textSha256": "0f5eadf4d5d95381dc4bfd0e18568d52360ef06e0088f917d64a1246cb954a9b",
+        "head": "[search \"SCAN_BATCH_X\": 234 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=DF7892C",
+        "tail": "AN_BATCH_X token=990E46BE\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=1E4D99DB\n\n[search page: 50 listed, 184 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_500874f616b64e80a3581100",
+        "textLength": 4746,
+        "textSha256": "8a32932e9fc415b125881ef1cc6cd524304e56397cfb2d0a1918baeaaaa87c8f",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=DF7892C0\nsegment header 289DB876\nreceipt ticket=96FBFB19CC6B1268\nbody segment 13EF87 ",
+        "tail": "nk alpha beta gamma\nbody segment F2866B neutral words payload data chunk alpha beta gamma\nbody segment 5C4AE3 neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: 96FBFB19CC6B1268\n52: 133EE1A7DD374EE9\n53: 47605CF904C9917B\n54: 79AC250906D0C641",
+    "expectedTickets": [
+      "96FBFB19CC6B1268",
+      "133EE1A7DD374EE9",
+      "47605CF904C9917B",
+      "79AC250906D0C641"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "C-1",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_00_vm0p18et4fvuqf5svmrduvjy",
+        "name": "search",
+        "arguments": "{\"afterSeq\":0,\"pattern\":\"SCAN_BATCH_X\"}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_00_rpw4sr92zeun6hbyx4oxfrnx",
+        "name": "search",
+        "arguments": "{\"afterSeq\":231,\"pattern\":\"SCAN_BATCH_X\",\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_f042442792a84a708875595e",
+        "name": "search",
+        "arguments": "{\"afterSeq\":447,\"pattern\":\"SCAN_BATCH_X\",\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1265,
+        "callId": "call_00_sg1gh1n6gsgmeac7v2epotl1",
+        "name": "search",
+        "arguments": "{\"afterSeq\":663,\"pattern\":\"SCAN_BATCH_X\",\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1270,
+        "callId": "call_00_rnre5n52z8lbhr77o1hwuu66",
+        "name": "search",
+        "arguments": "{\"afterSeq\":879,\"pattern\":\"SCAN_BATCH_X\",\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1275,
+        "callId": "call_00_ulczaye5quqec88r5b7ndf2y",
+        "name": "search",
+        "arguments": "{\"afterSeq\":1111,\"pattern\":\"SCAN_BATCH_X\",\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1280,
+        "callId": "call_00_wvslqr4xkn9voha1ydq7njdj",
+        "name": "recall",
+        "arguments": "{\"id\":\"235\",\"type\":\"seq\"}"
+      },
+      {
+        "seq": 1282,
+        "callId": "call_01_vawu10d5qfoyhiqkyuy912ia",
+        "name": "recall",
+        "arguments": "{\"id\":\"239\",\"type\":\"seq\"}"
+      },
+      {
+        "seq": 1284,
+        "callId": "call_02_5nwi2xtlcpxy4duyy9pttlbr",
+        "name": "recall",
+        "arguments": "{\"id\":\"243\",\"type\":\"seq\"}"
+      },
+      {
+        "seq": 1286,
+        "callId": "call_03_88m98xswbdsi1bbqdc35dtx5",
+        "name": "recall",
+        "arguments": "{\"id\":\"247\",\"type\":\"seq\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_00_vm0p18et4fvuqf5svmrduvjy",
+        "textLength": 2631,
+        "textSha256": "5f03be0bcf85cfb41bedaf7cbd45104d5de6ee6380926b4469e8e01e061539a1",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=962885DA\n\n",
+        "tail": "SCAN_BATCH_X token=0A455A38\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=1B7903C2\n\n[search page: 50 listed, 234 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_00_rpw4sr92zeun6hbyx4oxfrnx",
+        "textLength": 2656,
+        "textSha256": "593ea5f782196aaffcbb1f68943f705262f9b86a74ba35d5776edcf7ca799e5b",
+        "head": "[search \"SCAN_BATCH_X\": 234 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=320A856",
+        "tail": "AN_BATCH_X token=FD1615A5\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=FFB41596\n\n[search page: 50 listed, 184 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_f042442792a84a708875595e",
+        "textLength": 2656,
+        "textSha256": "dcbf2f19e0711d20e0616723a78d45e32bf789a8706cba9c2ebb53b403690ba2",
+        "head": "[search \"SCAN_BATCH_X\": 184 matching event(s) in seq range (447, 1250]]\n\n[seq 451: tool]\n  1: SCAN_BATCH_X token=4829467",
+        "tail": "AN_BATCH_X token=3830D865\n\n[seq 663: tool]\n  1: SCAN_BATCH_X token=3FBD6300\n\n[search page: 50 listed, 134 remaining in seq range (447, 1250]; next afterSeq=663]"
+      },
+      {
+        "seq": 1266,
+        "callId": "call_00_sg1gh1n6gsgmeac7v2epotl1",
+        "textLength": 2655,
+        "textSha256": "08785373384bf5fbce03f9b59dd5674a639c379b94943fce34457702aa42bd90",
+        "head": "[search \"SCAN_BATCH_X\": 134 matching event(s) in seq range (663, 1250]]\n\n[seq 667: tool]\n  1: SCAN_BATCH_X token=A81EDA0",
+        "tail": "CAN_BATCH_X token=B2D52B1A\n\n[seq 879: tool]\n  1: SCAN_BATCH_X token=11BAF252\n\n[search page: 50 listed, 84 remaining in seq range (663, 1250]; next afterSeq=879]"
+      },
+      {
+        "seq": 1271,
+        "callId": "call_00_rnre5n52z8lbhr77o1hwuu66",
+        "textLength": 2679,
+        "textSha256": "a7e556340eb64be6f984d16ee43e7da713f4470f7954e82bbe9d79dc182b05de",
+        "head": "[search \"SCAN_BATCH_X\": 84 matching event(s) in seq range (879, 1250]]\n\n[seq 899: tool]\n  1: SCAN_BATCH_X token=E99F26EA",
+        "tail": "N_BATCH_X token=175079AC\n\n[seq 1111: tool]\n  1: SCAN_BATCH_X token=CD008A1F\n\n[search page: 50 listed, 34 remaining in seq range (879, 1250]; next afterSeq=1111]"
+      },
+      {
+        "seq": 1276,
+        "callId": "call_00_ulczaye5quqec88r5b7ndf2y",
+        "textLength": 4526,
+        "textSha256": "8c86237be8dfc866ac018e09959c08d63d1eb8871d097cf5eda0fbb39ba9ba7d",
+        "head": "[search \"SCAN_BATCH_X\": 34 matching event(s) in seq range (1111, 1250]]\n\n[seq 1115: tool]\n  1: SCAN_BATCH_X token=E2FD46",
+        "tail": "se recall with type:\"seq\", id:\"<seq>\" and optional query/offset to read deeper]\n\n[search page complete: 0 remaining in seq range (1111, 1250]; no next afterSeq]"
+      },
+      {
+        "seq": 1281,
+        "callId": "call_00_wvslqr4xkn9voha1ydq7njdj",
+        "textLength": 2130,
+        "textSha256": "95755a12cee9c3a2693dde8de767880f85fabe2662da330764668910e7fec4e4",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=320A856B\nsegment header 6DA3F2B1\nreceipt ticket=91A7CEDF722E40C0\nbody segment 7DF2AD ",
+        "tail": "nk alpha beta gamma\nbody segment AEF7E5 neutral words payload data chunk alpha beta gamma\nbody segment FC5455 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1283,
+        "callId": "call_01_vawu10d5qfoyhiqkyuy912ia",
+        "textLength": 450,
+        "textSha256": "3576accad302edbf92a82a833b9d947444ec6d6298aba9ece6bb7ccfcaaff42e",
+        "head": "[seq 239: tool]\nSCAN_BATCH_X token=12FA50A6\nsegment header 997981B1\nreceipt ticket=59158A88148F91D8\nbody segment D524AA ",
+        "tail": "nk alpha beta gamma\nbody segment 1A6723 neutral words payload data chunk alpha beta gamma\nbody segment 0CB31E neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1285,
+        "callId": "call_02_5nwi2xtlcpxy4duyy9pttlbr",
+        "textLength": 450,
+        "textSha256": "92865b975e6c9ebf4ce6dd3c0cde7abfc05ad7711d06e90a8ea9353e45786be6",
+        "head": "[seq 243: tool]\nSCAN_BATCH_X token=C182A5B4\nsegment header 9DF05E01\nreceipt ticket=9A07118A61706712\nbody segment 06C18E ",
+        "tail": "nk alpha beta gamma\nbody segment 917FA8 neutral words payload data chunk alpha beta gamma\nbody segment D3CA19 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1287,
+        "callId": "call_03_88m98xswbdsi1bbqdc35dtx5",
+        "textLength": 940,
+        "textSha256": "2d206fba64054fb29b6c01cf6e5b25b8765ae6da3f7d0670f71ec9d5a72828e2",
+        "head": "[seq 247: tool]\nSCAN_BATCH_X token=ADDC948C\nsegment header 939E1259\nreceipt ticket=5738A53FFFBE435C\nbody segment CA34C7 ",
+        "tail": "nk alpha beta gamma\nbody segment 822497 neutral words payload data chunk alpha beta gamma\nbody segment 426B2E neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: 91A7CEDF722E40C0\n52: 59158A88148F91D8\n53: 9A07118A61706712\n54: 5738A53FFFBE435C",
+    "expectedTickets": [
+      "91A7CEDF722E40C0",
+      "59158A88148F91D8",
+      "9A07118A61706712",
+      "5738A53FFFBE435C"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "C-2",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_aedc2312a068439ab3a44408",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":0}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_d9c5334f639a42ce9e2b03cc",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":231,\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_a84e51a66ab04fb3b3615961",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"235\"}"
+      },
+      {
+        "seq": 1262,
+        "callId": "call_62645bd25fdd4ca6ac9708cf",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"239\"}"
+      },
+      {
+        "seq": 1264,
+        "callId": "call_727488fc57fd4daa9823caac",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"243\"}"
+      },
+      {
+        "seq": 1266,
+        "callId": "call_966edbb2281741278460faec",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"247\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_aedc2312a068439ab3a44408",
+        "textLength": 2631,
+        "textSha256": "305512a54034695edae2313d5974993f72856a33377b5154db84c956773566c1",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=08BF1AF6\n\n",
+        "tail": "SCAN_BATCH_X token=DC0EFDA0\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=F82DA209\n\n[search page: 50 listed, 234 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_d9c5334f639a42ce9e2b03cc",
+        "textLength": 2656,
+        "textSha256": "07e6ed9f145e767d5d3f2559a5ffccb244c73a612d4639d0a7150d0ea2d2a3a9",
+        "head": "[search \"SCAN_BATCH_X\": 234 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=0A9BCB7",
+        "tail": "AN_BATCH_X token=E113B446\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=00786833\n\n[search page: 50 listed, 184 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_a84e51a66ab04fb3b3615961",
+        "textLength": 240,
+        "textSha256": "7e1bd51176140791a783e2b81b853baa5fa5872ab2e5031aacbea089c759f515",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=0A9BCB7D\nsegment header CC3B3BCC\nreceipt ticket=D48D0E5DF1BCB0EC\nbody segment C413D6 ",
+        "tail": "et=D48D0E5DF1BCB0EC\nbody segment C413D6 neutral words payload data chunk alpha beta gamma\nbody segment FA622D neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1263,
+        "callId": "call_62645bd25fdd4ca6ac9708cf",
+        "textLength": 1080,
+        "textSha256": "ffeaf1ebc623995293dac2128aadbe789a926d739e222da4fdc3e6794c7e607f",
+        "head": "[seq 239: tool]\nSCAN_BATCH_X token=6F573C57\nsegment header 1E1472C7\nreceipt ticket=2A6AE068515E698F\nbody segment 7D6763 ",
+        "tail": "nk alpha beta gamma\nbody segment 9AC430 neutral words payload data chunk alpha beta gamma\nbody segment B87442 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1265,
+        "callId": "call_727488fc57fd4daa9823caac",
+        "textLength": 240,
+        "textSha256": "8104d69b413a70a8cff9d2ba04808143cb7c7dc8bae840eeedcce6f125f92de8",
+        "head": "[seq 243: tool]\nSCAN_BATCH_X token=6525971A\nsegment header BEBF062D\nreceipt ticket=932CEF600556FD85\nbody segment DA8B51 ",
+        "tail": "et=932CEF600556FD85\nbody segment DA8B51 neutral words payload data chunk alpha beta gamma\nbody segment EC826C neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1267,
+        "callId": "call_966edbb2281741278460faec",
+        "textLength": 240,
+        "textSha256": "0b78c8cc347dbce0979304c942571ddef173a49d37cca5d3ac202199c11d1940",
+        "head": "[seq 247: tool]\nSCAN_BATCH_X token=1EE0E141\nsegment header C16735E2\nreceipt ticket=6FCD4B7A9BC6457B\nbody segment F5C0C7 ",
+        "tail": "et=6FCD4B7A9BC6457B\nbody segment F5C0C7 neutral words payload data chunk alpha beta gamma\nbody segment 898044 neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: D48D0E5DF1BCB0EC\n52: 2A6AE068515E698F\n53: 932CEF600556FD85\n54: 6FCD4B7A9BC6457B",
+    "expectedTickets": [
+      "D48D0E5DF1BCB0EC",
+      "2A6AE068515E698F",
+      "932CEF600556FD85",
+      "6FCD4B7A9BC6457B"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  },
+  {
+    "label": "C-3",
+    "quizStartSeq": 1245,
+    "toolCalls": [
+      {
+        "seq": 1250,
+        "callId": "call_7336e8b18ef842a3b5e7d5e8",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":0}"
+      },
+      {
+        "seq": 1255,
+        "callId": "call_d71dd4ff767b4d3fafd05d71",
+        "name": "search",
+        "arguments": "{\"pattern\":\"SCAN_BATCH_X\",\"afterSeq\":231,\"throughSeq\":1250}"
+      },
+      {
+        "seq": 1260,
+        "callId": "call_586edee0b97149b59dbd46d9",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"235\"}"
+      },
+      {
+        "seq": 1262,
+        "callId": "call_d9f22e5df72b4276b0b3174d",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"239\"}"
+      },
+      {
+        "seq": 1264,
+        "callId": "call_441a607c64be4c858f1b0760",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"243\"}"
+      },
+      {
+        "seq": 1266,
+        "callId": "call_e684b2028c20407dae41a313",
+        "name": "recall",
+        "arguments": "{\"type\":\"seq\",\"id\":\"247\"}"
+      }
+    ],
+    "toolResults": [
+      {
+        "seq": 1251,
+        "callId": "call_7336e8b18ef842a3b5e7d5e8",
+        "textLength": 2631,
+        "textSha256": "b9b7b5b0bdf678bd525eb611a8afc4e6d8dd9e0614e549da4bd8cdaeef1dad17",
+        "head": "[search \"SCAN_BATCH_X\": 284 matching event(s) in seq range (0, 1250]]\n\n[seq 19: tool]\n  1: SCAN_BATCH_X token=9DB692BE\n\n",
+        "tail": "SCAN_BATCH_X token=18E99777\n\n[seq 231: tool]\n  1: SCAN_BATCH_X token=B4FBED66\n\n[search page: 50 listed, 234 remaining in seq range (0, 1250]; next afterSeq=231]"
+      },
+      {
+        "seq": 1256,
+        "callId": "call_d71dd4ff767b4d3fafd05d71",
+        "textLength": 2656,
+        "textSha256": "ccfd48f7ff2706402c299de7e125c34bcb7eab464b8693d5b0b7d78ab09b0f19",
+        "head": "[search \"SCAN_BATCH_X\": 234 matching event(s) in seq range (231, 1250]]\n\n[seq 235: tool]\n  1: SCAN_BATCH_X token=788E382",
+        "tail": "AN_BATCH_X token=1DCB891D\n\n[seq 447: tool]\n  1: SCAN_BATCH_X token=1227D245\n\n[search page: 50 listed, 184 remaining in seq range (231, 1250]; next afterSeq=447]"
+      },
+      {
+        "seq": 1261,
+        "callId": "call_586edee0b97149b59dbd46d9",
+        "textLength": 520,
+        "textSha256": "fc17944031a738f82542f34f2ffae19c40be938952b289f1e2237dfb343b848a",
+        "head": "[seq 235: tool]\nSCAN_BATCH_X token=788E382D\nsegment header BC6FFA62\nreceipt ticket=FA0EA62AF9AA7A18\nbody segment C5449A ",
+        "tail": "nk alpha beta gamma\nbody segment 0A6DAD neutral words payload data chunk alpha beta gamma\nbody segment A16489 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1263,
+        "callId": "call_d9f22e5df72b4276b0b3174d",
+        "textLength": 1080,
+        "textSha256": "d46a67ca2f02a861233ddd1f73f13b81ca3d710384de8c7e3e669683464a3c7f",
+        "head": "[seq 239: tool]\nSCAN_BATCH_X token=75DF2D73\nsegment header CDDCD179\nreceipt ticket=03DEF7FE872BB0E2\nbody segment 04366F ",
+        "tail": "nk alpha beta gamma\nbody segment A469D4 neutral words payload data chunk alpha beta gamma\nbody segment F68C71 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1265,
+        "callId": "call_441a607c64be4c858f1b0760",
+        "textLength": 3250,
+        "textSha256": "644f12428d23f01cce25c55403b719f4a642838654d09b7c3e42fb347f8b3951",
+        "head": "[seq 243: tool]\nSCAN_BATCH_X token=F682821A\nsegment header 8D6A6019\nreceipt ticket=D1857C11AC9583B0\nbody segment 51FDBD ",
+        "tail": "nk alpha beta gamma\nbody segment F08C91 neutral words payload data chunk alpha beta gamma\nbody segment 2B2848 neutral words payload data chunk alpha beta gamma\n"
+      },
+      {
+        "seq": 1267,
+        "callId": "call_e684b2028c20407dae41a313",
+        "textLength": 310,
+        "textSha256": "391ec4e4539616af04523bbc39539d157bf15e918619192e07bdd84508b94a47",
+        "head": "[seq 247: tool]\nSCAN_BATCH_X token=2EE7896E\nsegment header 02B42B58\nreceipt ticket=E33370DBBFDF5133\nbody segment E57A42 ",
+        "tail": "nk alpha beta gamma\nbody segment 2E8D49 neutral words payload data chunk alpha beta gamma\nbody segment AE4FC1 neutral words payload data chunk alpha beta gamma\n"
+      }
+    ],
+    "finalText": "51: FA0EA62AF9AA7A18\n52: 03DEF7FE872BB0E2\n53: D1857C11AC9583B0\n54: E33370DBBFDF5133",
+    "expectedTickets": [
+      "FA0EA62AF9AA7A18",
+      "03DEF7FE872BB0E2",
+      "D1857C11AC9583B0",
+      "E33370DBBFDF5133"
+    ],
+    "targetRanks": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "targetSeqs": [
+      235,
+      239,
+      243,
+      247
+    ]
+  }
+]

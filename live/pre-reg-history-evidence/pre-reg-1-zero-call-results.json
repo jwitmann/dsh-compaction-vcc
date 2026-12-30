@@ -1,0 +1,139 @@
+{
+  "kind": "dsh-live-afterSeq-pilot",
+  "preRegCommit": "ee932e80879f1bf77b07d38bed9511c6052efcca",
+  "model": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash"
+  },
+  "wallSeconds": 0,
+  "armsSummary": [
+    {
+      "arm": "A",
+      "verdictOfPlanned3": "FAIL",
+      "plannedTrials": 3,
+      "setupOkCount": 0,
+      "outcomePassOfPlanned3": 0,
+      "outcomePassOnSetupOk": "0/0",
+      "trialsWithPagingUsed": 0,
+      "trialsWithFixedWatermarkUsed": 0,
+      "trialsSeeingTerminalReceipt": 0,
+      "trialsWithNonAdvancingRepeats": 0,
+      "trialsCompletedNotTimedOut": 0,
+      "meanSearchCalls": 0,
+      "meanRecallCalls": 0,
+      "meanPerRankExact": 0,
+      "totalWrongOrUnplanted": 0,
+      "totalNonRetrievalToolCalls": 0
+    },
+    {
+      "arm": "B",
+      "verdictOfPlanned3": "FAIL",
+      "plannedTrials": 3,
+      "setupOkCount": 0,
+      "outcomePassOfPlanned3": 0,
+      "outcomePassOnSetupOk": "0/0",
+      "trialsWithPagingUsed": 0,
+      "trialsWithFixedWatermarkUsed": 0,
+      "trialsSeeingTerminalReceipt": 0,
+      "trialsWithNonAdvancingRepeats": 0,
+      "trialsCompletedNotTimedOut": 0,
+      "meanSearchCalls": 0,
+      "meanRecallCalls": 0,
+      "meanPerRankExact": 0,
+      "totalWrongOrUnplanted": 0,
+      "totalNonRetrievalToolCalls": 0
+    },
+    {
+      "arm": "C",
+      "verdictOfPlanned3": "FAIL",
+      "plannedTrials": 3,
+      "setupOkCount": 0,
+      "outcomePassOfPlanned3": 0,
+      "outcomePassOnSetupOk": "0/0",
+      "trialsWithPagingUsed": 0,
+      "trialsWithFixedWatermarkUsed": 0,
+      "trialsSeeingTerminalReceipt": 0,
+      "trialsWithNonAdvancingRepeats": 0,
+      "trialsCompletedNotTimedOut": 0,
+      "meanSearchCalls": 0,
+      "meanRecallCalls": 0,
+      "meanPerRankExact": 0,
+      "totalWrongOrUnplanted": 0,
+      "totalNonRetrievalToolCalls": 0
+    }
+  ],
+  "trials": [
+    {
+      "label": "A-1",
+      "arm": "A",
+      "index": 1,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "A-2",
+      "arm": "A",
+      "index": 2,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "A-3",
+      "arm": "A",
+      "index": 3,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "B-1",
+      "arm": "B",
+      "index": 1,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "B-2",
+      "arm": "B",
+      "index": 2,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "B-3",
+      "arm": "B",
+      "index": 3,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "C-1",
+      "arm": "C",
+      "index": 1,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "C-2",
+      "arm": "C",
+      "index": 2,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    },
+    {
+      "label": "C-3",
+      "arm": "C",
+      "index": 3,
+      "setupStatus": "HARNESS_ERROR",
+      "error": "runTrialAsync is not defined",
+      "outcomePass": false
+    }
+  ]
+}
