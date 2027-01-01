@@ -1,46 +1,74 @@
 # dsh-compaction-vcc
 
-**你的长对话会被模型"总结"一遍。那份总结是模型编出来的——而模型随后会把它当成事实继续推理。**
+## 许可与来源
 
-本插件把这个环节里的模型彻底拿掉。压缩变成确定性的文本处理：**一百万个 token 的历史，毫秒级编译完，一次模型都不调，一个字都不改写。** 每处省略都带 `(seq N)` 指针指回持久会话日志，随时可以用 `recall` 逐字取回。
+本项目是 [TsFreddie/dsh-compaction-instant](https://github.com/TsFreddie/dsh-compaction-instant) 的分支（上游已归档）。自 **2.0.0** 起采用分开的混合许可（完整文本见 [LICENSE](./LICENSE)）：上游作品与第三方贡献继续按 **MIT** 授权；本分支新增和修改的部分采用 **MITNA-1.0（MIT + NO ANTHROPIC）**，属于「源码可用」而非 OSI 认可的开源协议。感谢上游作者提出的「对话编译」设计与底层思路（亦受 [lllyasviel/VCC](https://github.com/lllyasviel/VCC) 启发）。
 
-**装上即可替换官方引擎 `@deepseek-ai/dsh-compaction-basic`**——同一处接口、同一套事件、同一套报错词汇，内置预设不用改任何东西。底层沿用 [lllyasviel/VCC](https://github.com/lllyasviel/VCC) 的"对话编译"思路。
+<p align="center"><strong>简体中文</strong> · <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/README.md">English</a></p>
 
-> **本项目由 [tingfeng-droid](https://github.com/tingfeng-droid) 维护。** 基于 [TsFreddie/dsh-compaction-instant](https://github.com/TsFreddie/dsh-compaction-instant)（MIT）——"对话编译"这一设计出自原作者，在此致谢。
-> 原项目上游**已归档**。本分支继续维护并跟进宿主当前 API；改动明细见文末「版本历史」。
+<p align="center">
+  <a href="https://www.npmjs.com/package/dsh-compaction-vcc"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-compaction-vcc?label=npm" /></a>
+  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/releases"><img alt="GitHub 发布" src="https://img.shields.io/github/v/release/tingfeng-droid/dsh-compaction-vcc" /></a>
+  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/LICENSE"><img alt="许可证" src="https://img.shields.io/badge/License-MIT%20%2B%20MITNA--1.0-red.svg" /></a>
+</p>
 
-## 一句话说清它解决什么
+<p align="center"><strong>不调模型、不改写原文的 DSH 压缩引擎。</strong></p>
+<p align="center">毫秒级把旧对话整理成原文与页码，装上自动接管内置模式，升级宿主无需重抄配置。</p>
 
-上下文装满时，内置引擎会让模型把历史"总结"一遍。而让模型总结，它就会把记不清的细节用听起来合理的措辞补上——**补出来的这些是编的**。更麻烦的是很难发现：总结读起来通顺，模型随后就把**自己写的总结当成事实前提**继续推理。一个被改写的数字、一处被省略的前提，就足以让整条后续推理建立在错误基础上。对话越长，总结要覆盖的内容越多，丢信息的机会也越多。
+## 核心卖点
 
-## 为什么"保留原文"能避免幻觉
+| 你关心的点 | vcc 给你什么 |
+|---|---|
+| **上下文压缩会不会把事实写歪？** | **只搬原文，不改写一个字**。模型看到的要么是你或它的原话，要么是一个写着「去几号事件找原文」的指针，没有第三种被模型转述过的文字 |
+| **压缩一次要等多慢、花多少钱？** | **不调模型、不花摘要 token**。实测 100 万 token 历史 **153 ms（中文）/ 84 ms（英文）** 编译完，不用等模型写长篇总结 |
+| **省下来的内容还能找回来吗？** | **逐字找回**。被收进日志的原话一条不丢，模型用 `search` / `recall` 按原样调回；长代码、一整行大 JSON 深处的内容也能定位到 |
+| **装起来麻烦吗？** | **装上重启即用**。自动接管内置模式里的压缩引擎，不用去手改模式配置 |
+| **以后升级 DSH 要重新配置吗？** | **不用**。vcc 每次启动直接拿宿主当次版本最新的模式清单来换压缩项，官方以后在模式里加工具、改提示词都自动跟随 |
+| **不想用了好退吗？** | **随时一键退回**。禁用或卸载 vcc、正常重启 DSH，就恢复官方压缩；vcc 从不修改磁盘上的官方配置 |
 
-这是本项目最重要的设计取舍，值得单独说清楚。
+## 为什么需要 dsh-compaction-vcc
 
-**LLM 摘要式压缩会制造幻觉。** 让模型总结历史，它会把"我记不清的细节"用合理的措辞补上——**这些补出来的内容是模型编的，不是事实**。更麻烦的是它很难被发现：摘要读起来通顺、看起来合理，模型随后会**把自己的摘要当成事实依据**继续推理。一个被改写的数字、一句被"洗"过的话、一处被省略的前置条件，都可能让后续整段推理建立在错误前提上。
+上下文快满时，官方压缩会让模型把历史对话总结一遍。**总结是模型凭印象重写的文字**：记不清的细节会被补成听起来合理的说法，某个数字、限制条件或小前提可能悄悄变了——而模型接下来会把这份总结当成事实继续干活。这一步还要多花一次模型调用，长对话冷缓存时尤其慢、尤其贵。
 
-**保留原文从根上断掉了这条路径。** 本引擎压缩时**只搬运原文，一个字都不改写**：
+vcc 把「总结」换成「整理」：
 
-- 每处省略都带 `(seq N)` 指针，指回持久日志里的原始事件；
-- 模型可以随时用 `recall` 把被压掉的完整原文**逐字取回**；
-- 所以模型看到的永远只有两种东西：**原文**，或**明确标注"这里省略了，去 seq N 拿"的指针**——不存在第三种。
+- **只有原文和页码**：检查点里的正文逐字来自会话日志；省略的地方只放 `(seq N)` / `(result N)` 指针，绝不夹带模型转述。
+- **不调模型，毫秒级完成**：不联网、不占模型队列。本机实测 **100 万 token 历史 → 约 153 ms（中文）/ 84 ms（英文）**（3 次取最优）。
+- **原话随时找得回来**：被移出当前上下文的内容完整留在只增不改的会话日志里，用自带的 `recall` 和 `search` 按原文调回。
+- **装上自动接管内置模式**：不需要把二三十行模式插件清单抄进自己的配置文件；以后升级 DSH，官方在模式里增删工具也会自动保留。
+- **出问题不卡会话**：接管逻辑只改内存里的一份登记清单、不写磁盘配置；遇到不认识或已关闭的结构只记日志、保持原样。禁用或卸载 vcc 并重启即恢复官方压缩。
 
-换句话说，**摘要式压缩 = 原文被模型改写；本引擎 = 原文被原样归档，只是排版变紧凑了。** 前者会安静地产生编造，后者在结构上就没有编造的空间。
+> **接口完全对齐官方引擎**：vcc 是 `@deepseek-ai/dsh-compaction-basic` 的直接替代，共用同一套事件、`ctx.tokenMeter` 计费统计和报错语义，原本的 `/compact` 命令照常使用。
 
-这对长会话尤其关键：上下文越长，摘要要覆盖的内容越多，改写和丢失的机会就越多；而指针式归档的成本是**每处省略几个字节**，与历史长度几乎无关。
+## 快速开始
 
-## 主要特性
+支持 DSH `>=0.2.2-rc.1 <0.5.0-0`（含 0.3.x、0.4.x 预发布版本）。标准模式、PTC 等内置模式（凡是用官方压缩引擎的模式）均支持自动接管。
 
-- **免 LLM**——压缩过程完全不调用模型：没有摘要请求、没有推理等待、不花 token。它只是确定性的文本处理。本机实测：**100 万个 token 的历史 → 153 ms**（中文）/ **84 ms**（英文），3 次取最优，全程不调模型。
-- **近无损**——存档里只有原文；每处被省略的内容都有标记并注明出处（`seq` 序号），之前的存档正文默认逐字保留（只剥重复的包装外壳/说明书/标题页脚；可选开关 `elidePriorCheckpoints: true` 会把它换成 recall 指针行）。
-- **即时**——把旧内容扫描一遍就完成；不联网、不调模型、不占 KV 缓存。
-- **完全兼容的替换**——对外接口、事件、计费和报错方式都和官方引擎一致。0.2.x 上内置预设不用改任何东西就能用（别名安装）；**0.3.0 起必须改预设里那一行，别名不再生效**，见[安装](#安装)。
+1. **安装插件**：在 DSH 的 **插件 → 添加插件** 中输入 `dsh-compaction-vcc` 安装并启用；或在对应 profile 下执行：
+   ```bash
+   dsh plugin --profile web add dsh-compaction-vcc
+   ```
+   桌面端把 `web` 换成你的 profile 名（例如 `desktop`）。
+2. **正常重启一次 DSH**，让插件加载完成。
+3. **验证一下**：随便聊几句后发一次 `/compact`，应该在**一秒内**完成、没有模型写摘要的等待过程。模型想找早先被收起来的原文时，会自己调用 `search` 和 `recall`（你也可以手动发 `/recall 关键词`）。
+4. **想回到官方压缩**：在插件列表禁用或卸载 `dsh-compaction-vcc`，再正常重启一次 DSH 即可，不用还原任何配置文件。
 
-## 示例
+### 怎么确认压缩走的是 vcc？
 
-一段包含用户提问、助手回答 + 工具调用及其结果的历史，压缩后长这样：
+最直观的是速度和内容：vcc 毫秒级出结果，且 `/compact` 生成的检查点是逐字原文和 `(seq N)` 指针；官方引擎会等待模型输出一段通顺的摘要。
 
-```
+如果你会读会话事件日志，硬判据是 `compaction/summary` 事件里的 `provider` 字段：
+
+- `provider = dsh-compaction-vcc`（`model = vcc-compiler`）→ ✅ vcc 在跑
+- `provider` 是某个聊天模型、`llmStreamCall: true` → ❌ 该模式仍在走官方模型摘要
+
+> **提示**：如果某个模式在启动时已经被别的压缩插件接走了引擎（或行上带了 `disabled: true`），vcc 不会抢它的位置。引擎自带的启动自检（`warnOnPresetTakeover`，默认开启）会检查仍然在使用官方压缩引擎的预设，并在宿主日志里打印一次提醒，告诉你是哪几个模式没接管。
+
+## 压缩出来长什么样
+
+一段包含提问、回答和工具调用的历史，整理后长这样：
+
+```text
 [user]
 please fix the bug
 [assistant]
@@ -50,470 +78,141 @@ on it
 next question
 ```
 
-每个工具调用只占**一行**：白名单里的工具（`toolArgTools`）显示关键参数，其他工具只显示名字（`* job_kill (seq 9 -> result 10)`），`hideTools` 里列的工具完全不出现。工具结果不占位置——通过 `-> result N` 指针，用一次 `recall(type:"result")` 就能取回。较长的用户/助手文本按预算截断，并在末尾标注 `...(truncated from seq N)`；每处省略都写明了完整内容存在哪个事件里。
+- **工具调用只占一行**：常用工具（读、写、搜、跑命令等）显示关键参数；其余工具只显示名字，例如 `* job_kill (seq 9 -> result 10)`。
+- **工具结果不占正文位置**：用 `-> result N` 指回结果所在的事件，模型想看输出时用 `recall(type:"result", id:"N")` 一步取回。
+- **长消息按预算截断并留页码**：过长的发言按预算截断，末尾标注 `...(truncated from seq N)` 指明完整内容在哪。
+- **正在聊的内容不会被收走**：`retainTurns`（默认保留最近 1 个完整回合）和 `retainTokens`（尾部保留硬上限，默认 `20480`）保证当前工作现场留在上下文里，只有更早的部分进检查点。
 
-## Recall：把丢掉的内容找回来
+## 把原文找回来：`recall` 和 `search`
 
-本包还配套了"找回"能力——**同一会话内的回读**，模型和人都能用。因为会话日志只增不改，编译器省略过的每一个字都还在，随时可取：
+vcc 随包附带三个入口，专门负责**当前这一个会话**内的回读。它们只读会话日志，也可以单独挂在别的压缩引擎旁边使用：
 
-| 入口 | 模块 | 作用 |
+| 入口 | 给谁用 | 作用 |
 |---|---|---|
-| `recall` **工具**（给模型用） | `dsh-compaction-vcc/tool` | 按类型恢复原文：`type:"seq"` 配合 `(seq N)`/`(seqs A-B)` 标记，`type:"result"` 配合 `result N` 指针，`type:"checkpoint"` 配合 `[checkpoint N]` 序号——按预算逐字恢复原始内容；可选 `query`（字面量）和 `offset`（字符偏移）用于在单个超大事件里定位与翻页 |
-| `search` **工具**（给模型用，grep） | `dsh-compaction-vcc/tool` | 在整个持久日志里按关键词/正则搜索——包括被压缩掉的内容——返回带 `(seq N)` 指针的匹配事件；超过 800 字符的长行渲染带 `[chars A-B of L]` 的紧凑命中窗口，方便交给 `recall` 定位取回；可选 `afterSeq`/`throughSeq` 在固定 seq 区间内分页列出所有匹配事件 |
-| `/recall` **命令**（给人用，grep） | `dsh-compaction-vcc/command` | `/recall <关键词|正则>` 追加一条持久的用户消息，内含匹配事件和 seq 指针，下一轮模型就能看到 |
-| 共享核心 | `dsh-compaction-vcc/recall` + `dsh-compaction-vcc/search` | seq 解析（`12`、`3-7`、`seq 12` / `seqs 3-7`）、日志展开、预算、字段筛选；正则编译与命中展示 |
+| `recall` **工具** | 模型 | 按引用恢复原文：`type:"seq"` 配 `(seq N)` / `(seqs A-B)`，`type:"result"` 配 `result N`，或 `type:"checkpoint"` 配检查点序号 |
+| `search` **工具** | 模型 | 按关键词或正则搜索整个持久会话日志（含已被压缩掉的内容），返回带 `(seq N)` 指针的匹配事件 |
+| `/recall` **命令** | 你 | `/recall 关键词或正则` 把搜到的原文和指针直接写进会话，下一轮模型就能看到 |
 
-Recall 能取回**一切**：文本、推理过程、工具调用的完整参数、嵌套的工具结果；只在日志里出现过的事件会以带标签的原始数据展示；找不到的 seq 会明确报错。`maxRecallTokens` 预算（默认 **16000**）超限时会截断并标注来源、统计跳过多少；搜索限制展示条数（`maxSearchHits`，默认 **50**）。这两个插件是独立的一行，可以挂在**任何**压缩引擎旁边——它们只读日志，不依赖本引擎。
+单次 `recall` 默认最多返回约 **16000** token（`maxRecallTokens`），`search` 单页默认最多展示 **50** 条命中（`maxSearchHits`）。
 
-**超长单行与深层内容检索：** 只靠「从头截断」预算，即使目标文本就在日志里，模型也看不到一行压缩代码/长串第 16 万个字符处的匹配。以下检索改进补上检索盲区：
-- **`search` 长行窗口：** 命中的单行超过 **800** 字符时，只渲染首个匹配附近的一段紧凑窗口（匹配前约 200 字符、后约 300 字符，按代理对安全切分），并标注 `… [chars A-B of L]`，不再把一行开头灌满预算。只要本次搜索有窗口化或预算截断，底部提示就不再写「用 recall 恢复完整原文」，而是改成明确的 `recall` `query`/`offset` 定位指引（`/recall` 命令同样会把这种紧凑窗口写进会话）。
-- **`recall` 可选参数 `query` / `offset`：** `query` 是 **1–500** 字符的**字面量**子串（不当正则解析、大小写不敏感，`a.b+c?` 里的符号按字面匹配）；`offset` 是 `projectMessageText(message)` 里的非负 UTF-16 字符偏移（不含 `[seq N: role]` 头）。传入任意一个都会返回匹配位置（或 `offset` 处）附近的窗口，并附 `[window: seq N chars A-B of L …; next offset=B]` 回执——字符区间和 `next offset` 严格对应实际输出的切片（不会被尾部空白剥离坑偏），回执本身的 token 也计入预算。继续读取就把 `offset` 设为上一页的 `next offset`。对 `search` 找到的长行命中，最稳的接法是把窗口里的一小段有辨识度的原文作为 `recall` 的 `query` 传入（搜索里的 `[chars A-B of L]` 是相对于那一行清洗后文本的偏移，而 `offset` 是相对于整条消息投影文本的偏移）。两者都不传时，`recall` 输出与旧版逐字节一致。
-- **`search` 可选参数 `afterSeq` / `throughSeq`（固定区间游标分页）：** 不传这两个游标参数时，`search` 工具的普通输出和 `/recall` 命令输出与旧版**对普通数据（plain-data）输入逐字节一致**。传入 `afterSeq`（非负整数，例如 `0`）和/或 `throughSeq` 后，按 `seq` 升序返回固定区间 `afterSeq < seq <= throughSeq` 内的匹配事件（`afterSeq` 缺省为 `0`；第一页省略 `throughSeq` 时绑定为当前日志最大 `seq`，之后**每一页都要把同一个 `throughSeq` 传回去**）。绑定 `throughSeq` 让窗口在翻页期间保持固定——翻页中途新追加的事件（包括模型自己的 `search` 工具调用和返回记录）绝不会把游标无限往后推，因此翻页一定在有限页内结束。每个分页命中的 `seq` 都 `>= 1`，都能直接被 `recall(type:"seq")` 接受。分页输出的**最后一个段落**固定是 `[search page ...]` 回执行，写明区间 `(afterSeq, throughSeq]` 以及 `next afterSeq=N`（区间内还有未列出的匹配）或 `no next afterSeq`（停止翻页）。分页输出的 `kind` 头部和正文行都会压平换行分隔符（正文里的 `U+2028`/`U+2029` 替换为空格，`kind` 里的 `\r`/`\n` 同样替换为空格），且正文行带 "  N: " 前缀，因此按行首锚定（`m` 标志下的 `^[search page`、`^[seq N:`）匹配只会命中真实回执和真实头部；仍建议从最后一个回执段落（或结构化字段 `nextAfterSeq`）读取 `next afterSeq`，因为正文行内仍可能引用类似回执的文字。区间内采用**连续前缀**预算策略：剩余预算放不下整个块时把它整块留到下一页，不截半后跳过游标。唯一的例外是单个块本身就超过整页预算：此时只在第一块时做一次保留完整 `[seq N: role]` 头部的正文截断，并用 `[body cut by search budget on seq N ...]` 说明点名 seq、给出直接可用的 `recall(type:"seq")` 指针。对非负的 `maxRecallTokens`，每一页分页的 `tokens`（按 `estimateEntryTokens` 计算）都保证 `<= maxRecallTokens`。当首个未列出的匹配命中头部放不进当前页剩余预算时（即使通过工具配置传入正数 `maxRecallTokens` 例如 `5` 也可能触发，或直接在核心调用传入 `maxRecallTokens <= 0` / `maxSearchHits < 1` 时），且当该页尚未列出任何命中时，该页列出 `0` 个命中并返回明确的 `[search page incomplete: ...; no next afterSeq]` 回执（前一段说明写清下一个未列出命中头部超出当前限制并建议收窄正则），绝不把游标推过未展示的事件。参数报错分层与 `recall` 一致：非整数工具参数在 `dsh-tools` 校验阶段报 `INVALID_ARGS`，负数或非安全整数报 `SEARCH_INVALID_CURSOR`，直接调用 `searchSession` 抛出 `InvalidSearchCursorError`。关于提示词开销：这会给每次模型请求携带的 `search` 工具 schema 增加两个可选参数和一段游标说明（实测工具 schema JSON 增加 `+200` `countTokens` / `+255` `estimateEntryTokens`）；对话消息正文和 checkpoint 文本完全不变。
+### 超长一行与深层内容怎么读？
 
-每个检查点开头还附了一段简短的 **RECALL 使用指南**，告诉模型怎么用 `recall` / `search` 找回被省略的内容。如果更早的检查点因为空间不够被省略，它不会无声消失：会留下一行 `[checkpoint N]`（N 是压缩序号，1 = 最早），用 `recall(type:"checkpoint", id:"N")` 就能恢复（单次最多返回 `maxRecallTokens` 预算内的内容，更深部分用 `query`/`offset` 窗口继续读）。
+如果一行有几十万字符（比如压缩后的 JS、长 base64、整行大 JSON），只靠「从头截断」永远读不到后面的内容。vcc 用三个功能补齐这条路：
 
-### 先前检查点的去壳保留与 `elidePriorCheckpoints` 开关
+- **`search` 长行窗口**：匹配的单行超过 **800** 字符时，只截取命中位置附近的一小段显示，并标注 `… [chars A-B of L]`，不再把开头一大段无关内容塞满预算。
+- **`recall` 用 `query` / `offset` 定位与翻页**：给 `recall` 传一个 **1–500 字符的字面子串 `query`**（不当正则解析、大小写不敏感），或传非负字符位置 **`offset`**，就会返回附近的窗口并附上一行 `[window: ... next offset=B]` 回执。每次翻页窗口宽约 **4800 字符**，把上页返回的 `next offset` 传回去就能接着往后读。不传 `query`/`offset` 时，输出与旧版逐字节一致。
+- **`search` 游标翻页**：命中条数超过单页上限时，把上一次返回里给出的 `afterSeq` 传给下一次 `search`（必要时连同固定上限 `throughSeq` 一起传），就能按序号继续往后取剩下的命中；不带分页参数的普通搜索输出保持逐字节不变。
 
-把先前检查点的**正文条目**逐字带进下一次压缩，是刻意的设计取舍：旧决定直接留在模型眼前，不赌模型会不会主动想起来去查工具。随之带来的“压后上下文底数随次数上升”是这个取舍接受的代价，**不是 bug**。
+### 旧检查点为什么不越套越厚？
 
-但先前检查点的**外包装**（里层 `<compacted-checkpoint>` 标签、重复的 `RECALL_GUIDE` 使用指南、旧一轮的 `自动压缩` / `## Compiled checkpoint` 标题行和限容/保留页脚）每次都在重复。**默认（无开关）**会调用 `stripPriorCheckpointFraming` 把这些经过严格校验的外壳与固定样板行剥掉，**正文条目保持逐字不动**。它只切外层固定块与首尾的样板行，**从不按标签在正文里搜索替换**——对话里引用过这些标签或指南原文也会完整保留；格式不符或非标准来源的旧检查点则原样保留。
+连续压缩好几次时，如果把上一轮检查点的「外壳标签 + 使用指南 + 标题 + 正文」整套塞进下一轮，包装层会越叠越厚。
 
-如果有用户明确愿意用“多调用几次检索工具”来换取更小的上下文底数，可以在 Cordis 配置里开启 `elidePriorCheckpoints`（**仅 Cordis 配置项，默认 `false`，不在设置命名空间里**）。开启后，压缩范围内的旧检查点正文会换成一行指针：
+**vcc 默认只剥包装，不动正文**：去掉内层重复的 `<compacted-checkpoint>` 标签、重复的 `RECALL` 使用指南和过时的统计标题/页脚，**旧检查点的正文条目逐字保留**——早先的决定依然留在模型眼前。剥壳只针对格式严格吻合的 vcc 自有外壳，格式不符就原样保留；你在对话里引用这些标签或指南原句也不会被误删。
 
-```text
-[checkpoint N] prior checkpoint body elided — restore via recall(type:"checkpoint", id:"seq ...") (head up to maxRecallTokens; use query/offset to locate deeper content) or search
-```
+如果你更愿意「少留点常驻文字、需要时多查两次工具」，可以开启 `elidePriorCheckpoints: true`（**默认 `false`**）：把压缩范围内旧检查点的正文换成一行 `[checkpoint N]` 召回指针。无论开不开，原始日志里的内容都不会被删。
 
-这行用 `kind: "marker"`，容量裁剪时会优先保留，且不会再重复生成 `[checkpoint N]` 丢弃块。原始检查点事件在只增不改的持久日志里原封不动，序号与 `recall(type:"checkpoint", id:"1")` 始终对齐（序号按持久日志计算，不随表面节点替换而变化）。
+## 和其他插件怎么配合
 
-## 和 `dsh-tingfeng` 配合：让规则和记忆也保持原文
+压缩只解决「当前会话不被摘要改写」。如果你还希望**规则与记忆不被改写**、或者**换个会话还能找回历史原话**，可以按需搭配下面两个独立插件（各自单装也能正常工作）：
 
-把**对话**保成原文只做到了一半。长会话里还有两类文字会被摘要式压缩一起改写，而它们在上下文里的重要性高于一切：
-
-- **规则**（工作区指令、工具契约）；
-- **每轮注入的记忆**（稳定事实、偏好、项目知识）。
-
-LLM 摘要器会把这两类也压掉。而规则恰恰是「改一个字就等于改行为」的那种文本：「结论与证据冲突时改结论」被概括成「注意结论」，就成了另一条指令——而模型没法察觉自己被改写过。
-
-[`dsh-tingfeng`](https://github.com/tingfeng-droid/dsh-tingfeng)（与本引擎配套开发的记忆插件）补上了这一半：
-
-- 压缩之后**逐字重发**规则和记忆，注入块永远是原文，不会变成压缩过的转述；
-- 给注入块打上自己的 `source.kind`，本引擎据此能把「注入块」和「真实对话」区分开。
-
-**两个能力靠一个开关连起来**：`elideCheckpointInjectedBodies: true` 让本引擎把旧检查点里那份**过期的**记忆/规则副本换成一行指针——因为记忆插件反正会重新注入一份新的。这个开关之所以安全，前提就是上面的标记：引擎能**定位**块边界，而不是靠猜。
-
-```
-compaction-vcc        对话保原文，省略的留指针可 recall
-      +
-dsh-tingfeng          每次压缩后逐字重发规则和记忆
-      +
-elideCheckpointInjectedBodies: true
-      ↓
-整条链路里没有摘要器 —— 上下文里没有任何文字被改写过
-```
-
-**效果**：压缩很多次之后，模型仍然能逐字引用你的规则、仍然分得清「你自己测的数」和「它自己推的数」、仍然记得哪些结论被推翻过。换成摘要式压缩，这三件事会一起塌成一段读起来很像事实的流畅文字。
-
-> **关于 `elideCheckpointInjectedBodies`**：默认关闭。0.7.3 修的正是这条路径上的数据丢失缺陷（块被截断丢了闭标签，范围一路吃到真实对话——一次抹掉 56,485 字符，其中约 4,000 是真对话）。已修复并有防回归测试，但这是唯一会走块边界的开关，开启前请固定在你实测过的版本。不装 `dsh-tingfeng` 就保持关闭。
-
-### 这条链路的第三个环节：换一个会话还找得回来吗
-
-上面两个插件管的是**本次会话**：上下文被压短，但省掉的原文在日志里、逐字重发回上下文。问题在于——换一个会话，或者隔了一周再问「上次那条结论到底是怎么定的」，会话内的回读帮不上忙。
-
-[`dsh-tingfeng2`](https://github.com/tingfeng-droid/dsh-tingfeng2) 补的是这一环：在侧边自建一份持久索引，跨全部工作目录按原文检索，被压缩遮蔽的旧内容也能整段读回来；凭据形值一律打码，需要时显式授权回源。
-
-| 项目 | 管哪一段 | 少了它会怎样 |
+| 插件 | 管哪一段 | 一句话说明 |
 |---|---|---|
-| **`dsh-compaction-vcc`**（本项目） | 压缩不改写原文 | 细节被模型"概括"成看似合理的说法，且无法察觉 |
-| [`dsh-tingfeng`](https://github.com/tingfeng-droid/dsh-tingfeng) | 压缩后规则与记忆仍是原文 | 长会话里规则被悄悄改写成另一种意思，行为随之漂移 |
-| [`dsh-tingfeng2`](https://github.com/tingfeng-droid/dsh-tingfeng2) | 跨会话检索原文 | 过去的结论找不回来，只能靠"我记得" |
+| **`dsh-compaction-vcc`**（本项目） | 当前会话的压缩与回读 | 压缩不调模型、不改写原文，省略处留 `(seq N)` 指针，用 `recall` 调回 |
+| [**听风 `dsh-tingfeng`**](https://github.com/tingfeng-droid/dsh-tingfeng) | 长期记忆与规则 | 每轮注入运行时记忆和项目档案，写入记忆时逐字落库、不经模型改写 |
+| [**原迹 `dsh-yuanji`**](https://github.com/tingfeng-droid/dsh-yuanji) | 跨会话历史对话检索 | 按中文关键词/标识符搜以前所有会话的原话，重启不丢索引，凭据自动打码 |
 
-三者互不依赖，可以单独安装。共同原则只有一条：**不生成、不改写，只搬原文。**
+关于规则重发：听风会在对话需要时把规则和运行时记忆以原文形式提供。vcc 另保留一个兼容开关 `elideCheckpointInjectedBodies`（**默认 `false`**），用于把带有特定注入标记的旧快照副本换成指针。该开关默认关闭；**只有在你明确了解注入块来源标记并已实测配对版本时才建议开启**，普通用户保持默认即可。
 
-这套验证方法（14 轮红队、双谓词对照、带着已知缺口怎么诚实收口）写在 **[红队自循环](https://github.com/tingfeng-droid/dsh-tingfeng2/tree/main/docs/red-team-loop)** 里。
+## 配置：参数在哪改、怎么生效
 
-## 配置
+### 自动接管模式下在哪改引擎参数？
 
-所有配置项都可选，括号里是默认值。
+自动接管时，引擎参数来自下面三层（针对它们各自覆盖的字段，优先级从低到高排列）：
+
+1. **引擎内置默认值（兜底）**：比如 `thresholdRatio` 内置默认是 `0.5`（完整默认见下方表格）。
+2. **接管行 `config.engineConfig`（覆盖内置默认值，推荐给预设实例统一调参的地方）**：预设里被换上的 vcc 行默认拿到的是空配置 `{}`。如果你想让它带上自定义参数（比如 `thresholdRatio: 0.7`），写在 profile `cordis.patch.yml` 里**接管行**的 `config.engineConfig` 下：
+   ```yaml
+   - id: compaction-vcc-preset-takeover
+     name: dsh-compaction-vcc/preset-takeover
+     config:
+       engineConfig:
+         thresholdRatio: 0.7
+         checkpointCap: 393216
+         retainTokens: 20480
+   ```
+   注意 `config` 在补丁里是整块替换的，改的时候把 `engineConfig` 里想保留的键一起写全。
+3. **`settings.yaml` 的 `compaction-vcc` 命名空间（对 5 个常用字段覆盖优先级最高）**：在支持 `settings.register()` 的宿主（0.3+ 标准桌面/web profile）上，引擎会读取用户设置命名空间 `compaction-vcc`。它只包含 `auto`、`thresholdRatio`、`retainTurns`、`retainTokens`、`checkpointCap` 这 5 个字段；如果你在 `settings.yaml` 里写过这几个键，**它们的值会盖过 `engineConfig` 里的同名项**。其余参数仍读 `engineConfig`。本插件**没有图形设置卡片**，不要指望设置界面有开关按钮。
+
+> **另外两点别踩坑**：① 官方 `compaction-basic` 旧行上的 `config`（如 `headroomTokens`）属于官方引擎，vcc 有意不复制，避免参数校验报错。② `cordis.patch.yml` 里 `compaction-vcc` 那一行的 `config` 只作用于宿主层的兜底实例，**不会影响预设里被自动接管的 vcc 实例**。
+
+### 引擎全部配置项
+
+以下所有字段都可选；「默认」指不写任何配置时的内置默认值。
 
 | 键 | 默认 | 含义 |
 |---|---|---|
-| `thresholdRatio` | `0.5` | 上下文用到多大比例时自动触发压缩（0.5 = 用到一半） |
-| `retainTurns` | `1` | 优先保留的完整回合数（自动压缩和手动 `/compact` 都按此规则；不突破上限） |
-| `retainTokens` | `20480` | 保留区 token **硬上限**：向前补足完整回合时总量永不超出；若最近回合本身就超过它，只保留该回合内能装下的部分 |
-| `auto` | `true` | 开启自动压缩：监听 `agent/pre-step` 压力事件和 `agent/request-finish` 溢出恢复 |
-| `checkpointCap` | `393216` | 单个检查点的编译预算（估算 token）：更小的会话近乎无损地保留，更大的内容则省略到该上限 |
-| `maxTokens` / `checkpointScale` | `8192` / `0.1` | **已弃用**——仅为兼容旧配置而接受，**不再起作用**：预算就是 cap 本身（无保底、无比例缩放） |
-| `textTokens` | `8192` | 每条助手文本的预算 |
-| `userTextTokens` | `16384` | 每条用户文本的预算 |
-| `toolCallTokens` | `128` | 每个工具调用单行的预算（这个永远不缩放——见下面的省略规则） |
-| `toolResultExcerptTokens` | `256` | 仅为兼容官方配置而接受；**不起作用**——工具结果本来就不占位置 |
-| `includeReasoning` | `false` | 是否在检查点里保留推理过程 |
-| `stripNoiseXml` | `true` | 是否去掉用户文本里配置的噪音标签 |
-| `noisePatterns` | 见 compiler | 噪音标签的正则来源，按 `gs` 模式匹配 |
-| `elidePriorCheckpoints` | `false` | **仅 Cordis 配置。** 为 `true` 时把范围内的先前检查点正文换成一行 `[checkpoint N]` recall 指针，不再逐字搬运正文（用额外 `recall`/`search` 检索调用换更小的上下文底数）。默认 `false` 正文逐字保留、只剥重复外壳 |
-| `toolKeyFields` | 内置 | 额外的"工具名 → 参数里的关键字段"映射，用于单行展示 |
-| `toolArgTools` | 见 compiler | 白名单：这些工具的关键参数会显示在单行里（`read`/`write`/`edit`/`glob`/`grep`/`bash`/`shell`/`web_search`/`skill`/`subagent`/…）；其余工具只显示名字 |
-| `hideTools` | — | 完全从检查点里去掉的内部管理工具 |
-| `modelPolicies` | — | 按 provider/model 单独覆盖 `thresholdRatio`/`retainTurns`/`retainTokens` |
-| `compactionRetries` / `maxOverflowRetries` | `1` / `1` | 重试次数，含义和官方引擎一样 |
-| `summarizationProvider` / `summarizationModel` | — | 仅为兼容官方配置而接受；**不起作用**——本引擎从不调用模型 |
+| `thresholdRatio` | `0.5` | 上下文占到模型窗口多大比例时自动触发压缩 |
+| `retainTurns` | `1` | 优先保留的完整回合数（自动压缩与手动 `/compact` 均适用；受 `retainTokens` 上限约束） |
+| `retainTokens` | `20480` | 保留尾部的 token **硬上限**：向前补完整回合也不超此上限；最近一回合本身就超过它时只保留装得下的部分 |
+| `auto` | `true` | 是否注册自动压缩监听（压力事件 `agent/pre-step` 与溢出恢复 `agent/request-finish`） |
+| `checkpointCap` | `393216` | 单份检查点的编译预算（估算 token）；更大的内容会省略到该上限（旧配置里的 `maxTokens` 和 `checkpointScale` 已不起作用） |
+| `textTokens` | `8192` | 单条助手文本的预算 |
+| `userTextTokens` | `16384` | 单条用户文本的预算 |
+| `toolCallTokens` | `128` | 每条工具调用单行的预算（不参与缩放） |
+| `toolResultExcerptTokens` | `256` | 仅为兼容旧配置而接受，**不起作用**——工具结果本来就不占正文条目 |
+| `includeReasoning` | `false` | 是否在检查点里保留模型的推理/思考过程 |
+| `stripNoiseXml` | `true` | 去掉用户文本里常见的环境/提示包装（`noisePatterns` 默认含 `<ide_opened_file>`、`<ide_selection>`、`<system-reminder>`、`<command-message>`、`<task-notification>`） |
+| `noisePatterns` | 内置规则 | 噪音标签的正则来源（按 `gs` 标志匹配） |
+| `elidePriorCheckpoints` | `false` | 开启后把范围内旧检查点正文换成 `[checkpoint N]` 召回指针，换取更小的常驻上下文底数 |
+| `elideCheckpointInjectedBodies` | `false` | 开启后把带标记的旧注入正文块换成指针（默认关，见上文说明） |
+| `elideSourceKinds` | 空 | 按 `source.kind` 额外省略指定来源的行（默认不额外省略） |
+| `toolKeyFields` | 内置映射 | 额外指定「工具名 → 显示在单行里的参数键」 |
+| `toolArgTools` | 内置白名单 | 显示关键参数的工具白名单；名单外工具只显示名字 |
+| `hideTools` | 空 | 完全不写进检查点的工具名单 |
+| `modelPolicies` | 空 | 按 `provider` / `model` 单独覆盖 `thresholdRatio`、`retainTurns`、`retainTokens` |
+| `compactionRetries` / `maxOverflowRetries` | `1` / `1` | 编译重试与上下文超窗重试次数，语义与官方引擎一致 |
+| `summarizationProvider` / `summarizationModel` | — | 仅为兼容官方配置而接受，**不起作用**——vcc 从不调用模型 |
+| `warnOnPresetTakeover` | `true` | 启动后自检预设接管情况，发现仍有预设使用官方压缩引擎时打印一次提醒日志 |
+| `debug` / `debugLogPath` | `false` | 开启后把编译诊断日志写入指定文件 |
 
-recall 工具和命令插件各自接受 `{ maxRecallTokens?: 16000, maxSearchHits?: 50 }` 配置。
+`recall` 工具（`tool-recall` 行）、`search` 工具与 `/recall` 命令（`command-recall` 行）支持自己的配置 `maxRecallTokens`（默认 `16000`）和 `maxSearchHits`（默认 `50`）。`search` 工具的翻页参数 `afterSeq`（不含）和 `throughSeq`（含）由模型在调用工具时按需传入，无需写进配置。
 
-> **Cordis 配置坑：** 插件行的配置要经过 schemastery schema 校验，它的 `~standard` 适配器会给**每个没写的数组项注入 `[]`**（`toolArgTools`、`hideTools`、`noisePatterns`、`toolKeyFields`、`modelPolicies`）。本引擎把空数组当作"没设置"，会回退到默认值——所以不写 `toolArgTools` 就自动用内置白名单（千万别用 `toolArgTools: []` 想关掉它；空 = 默认）。`debug: true` 会把每次压缩的诊断写进 `debugLogPath` 指定的文件（默认 `$DSH_HOME/compaction-debug.log`）。
+> **配置空数组的小坑**：宿主对插件配置的 schema 规范化可能会给没填的数组键补空数组 `[]`。vcc 把空数组当作「未设置」并回退到内置默认——所以**不要用 `toolArgTools: []` 来试图关掉参数显示**，空数组代表使用默认白名单。
 
-预算有两道保险：按 token 数限制，再按"预算 × 4"的字符数限制——所以再长的连续字符串（base64 大块、压缩过的文件）也绕不过去。工具调用**永远是单行**：不会缩放，预算不够时只压缩对话文本（每条最少留 **32 token**）。如果压缩结果还是超过预算，先删最旧的**工具行**（`[N tool/result entries elided: seqs a-b]`），再删其余最旧的条目（`[N earlier entries elided: seqs a-b]`）——工具调用永远挤不掉对话。最新的内容总能保住。
+<details>
+<summary><strong>技术细节：容量裁剪顺序、分词与宿主机制</strong></summary>
 
-### 设置命名空间（无界面）
+- **两道保险与省略顺序**：单条预算按 token 数和「预算 × 4」字符数双重限制，防止超长连续字符串绕开预算。工具调用永远只占一行、不缩放；整份检查点超 `checkpointCap` 时，先删最旧的工具行（标为 `[N tool/result entries elided: seqs a-b]`），再删其余最旧条目（`[N earlier entries elided: seqs a-b]`），对话比工具行更不容易被挤掉。省略区间取被丢弃条目的最小–最大序号。
+- **token 估算**：编译器使用字符类别估算——连续英文字母或连续数字算 1 个 token，标点按个算、空格不计、其他字符按 1 个算（中文每字 1 个 token，emoji 按 2 个 UTF-16 单元）。截断全部落在字符边界上，不会把 emoji 从中间切开。宿主用来判断「压缩后有没有变小」和 `/compact` 报告用的是另一套字符估算，两者独立并存。
+- **自动接管实现原理**：bundle 的 `cordis.patch.yml` 除了禁用宿主层 `compaction-basic`、插入宿主层引擎、`tool-recall`、`command-recall`，还会插入一行 `compaction-vcc-preset-takeover`（`src/preset-takeover.js`，公开导出名 `dsh-compaction-vcc/preset-takeover`）。它注入 `agentPresets`，在插件加载时包装 `agentPresets.register`：每个预设声明交给注册表前，原地遍历插件树，把名字为 `@deepseek-ai/dsh-compaction-basic`（或子路径）、且 `disabled !== true` 的行原地改为 `dsh-compaction-vcc` 并设置 `config = engineConfig ?? {}`；行 `id`、分组、隔离域与其他兄弟行全部不动。整个过程幂等，不写文件；包装函数内部任何异常都被捕获并最多告警一次，原始 `register` 照常执行。卸载该插件时会还原 `register` 原方法（但已登记的预设修订需重启 DSH 才会按官方清单重新构建）。
 
-引擎在**任何装配了 settings 域**的部署（标准 web/desktop profile 都有）上暴露一个用户设置命名空间（`compaction-vcc`）。可编辑子集持久化到 `settings.yaml`，**叠加在**插件行的 cordis 配置之上：
+</details>
 
-| 字段 | 含义 |
-|---|---|
-| `checkpointCap` | 单个检查点的编译预算（默认 393216） |
-| `auto` | 注册步骤间自动压缩 |
-| `thresholdRatio` | 触发自动压缩的上下文窗口占比（默认 `0.5`） |
-| `retainTurns` | 优先保留的完整回合数（默认 `1`；不突破上限） |
-| `retainTokens` | 保留区 token **硬上限**，补足回合或截取最近回合时永不超出（默认 `20480`） |
+## 实测压缩率（真实会话）
 
-其余字段（`modelPolicies`、`toolArgTools`、`debug`、`debugLogPath`、已弃用的 `maxTokens`/`checkpointScale` 等）仍只由 cordis 配置管理。设置层永远弄不坏引擎：每次设置写入都会先经过完整配置解析器的重新校验才会持久化；未暴露的配置字段保持组合层的值。没有 settings 服务时引擎行为与之前完全一致（只看组合配置）。
-
-> **⚠️ 没有图形设置卡片。** 0.2.0 起 `dsh.client` 声明已被整个删掉（原因见下方版本表）。上面的命名空间仍然存在、仍可通过 settings API 读写，但**不会被渲染成界面控件**——改这些值请直接编辑 `cordis.patch.yml` 的 `compaction-vcc.config`。
-
-### 分词与多语言
-
-分词器是简单的字符规则：连续的英文字母算一个 token，连续数字算一个，标点一个字符一个，空格免费，其他每个字符算一个。具体：
-
-| 内容 | Tokens |
-|---|---|
-| 中文（`你好，世界！`） | 每个字 1（共 6） |
-| 西里尔 / 阿拉伯文 | 每个字符 1 |
-| 带重音拉丁文（`café`） | 英文部分成组（`caf` + `é`） |
-| Emoji（`😀`） | 2（一个 emoji 占两个 UTF-16 单元） |
-
-所有截断都发生在**字符边界**——绝不会把一个 emoji 从中间切开（有 `test/multilang.test.js` 保证）。字符密度上限按 DeepSeek 官方换算（token_usage 文档）：约每个非中日韩字符 0.3 token、每个中日韩字符 0.6 token。
-
-另外，Harness 自带的 token 计量器（用于"压缩后必须变小"的检查、`/compact` 的用量报告）用的是另一套 `字符数 / 4 + 固定开销` 的估算，两套算法故意并存——详见设计说明。
-
-## 保证
-
-- **即时**——把旧内容扫描一遍就完成；不联网、不调模型、不占 KV 缓存。
-- **近无损**——输出里只有原文；每处省略都有标记并注明出处 `seq`；之前的检查点原封不动保留。
-- **完全兼容的替换**——接口、事件、计费（走同一个 `ctx.tokenMeter`）和报错方式与官方引擎一致，包括"压缩后必须变小"的检查（如果压缩完反而没变小，会被拒绝）。
-- **可选 pruner 兼容**——和官方引擎一样会使用可选的 `toolResultPruner` 服务（它负责整理*保留部分*；被压缩的旧内容由本引擎自己处理）。
-
-## 实测压缩率（真实会话、一条不丢）
-
-数据来自真实会话日志（本项目的开发会话），编译时**不丢弃任何一条**——每条都保留，只做条目级截断和工具调用单行化。百分比是相对原文 token 数的比例。
+数据来自本项目的真实开发会话日志，编译时**一条条目都不删**（只做单条截断和工具行单行化），百分比是相对原文 token 的保留比例：
 
 | 负载 | 原文 tokens | 编译后 | 保留 | 压缩 |
 |---|---|---|---|---|
 | 工具密集会话全量（3,181 节点：1,438 个工具调用 + 1,540 个工具结果） | 2,523,012 | 226,205 | **9.0%** | 91.0% |
 | 另一个会话全量（864 节点） | 685,088 | 62,705 | **9.2%** | 90.8% |
-| 同一个工具密集会话，最近 800 条消息 | 625,927 | 45,031 | **7.2%** | 92.8% |
-| 纯文本（同一会话去掉全部工具行） | 160,963 | 109,945 | **68.3%** | 31.7% |
+| 同一工具密集会话最近 800 条消息 | 625,927 | 45,031 | **7.2%** | 92.8% |
+| 纯文本对照（去掉全部工具行） | 160,963 | 109,945 | **68.3%** | 31.7% |
 
-压缩主要来自哪里（不丢条目的情况下）：
+压缩主要来自工具结果不占条目、工具调用单行化和思考过程不保留；纯对话文本保留了 68.3%。
 
-- **工具结果零成本**——结果不产生条目，靠 `-> result N` 指针一个 `recall` 就能取回，这是最大的来源。
-- **工具调用一行化**——每个调用压成一行（≤ 128 tokens，平均约 100）。
-- **思考过程不保留**——reasoning 增量整体省略（有标记，不是悄悄丢）。
-- **对话文本近乎无损**——纯文本对照组保留了 68.3%；文本上那约 1.5 倍压缩基本是剥掉 JSON 包装，外加只截断最长的几段。
+## 与官方引擎相比，什么时候选谁
 
-预算扫描（同一个 252 万 tokens 的工具密集会话）：默认 64K 上限下，编译视图约 5.6 万 tokens（原文的 2.2%）。只有把上限压到约 22.6 万 tokens 的"完全不丢"阈值以下才开始丢条目——代价是**悬崖不是斜坡**：
+**选 vcc 的理由**：压缩零模型开销（不花摘要 token、不排队等推理）、毫秒级完成；事实、路径、变量名、报错行一字不差；同样的输入永远得到同样的检查点；完全可预期的行为。
 
-| Cap | 编译后 | 保留 | 条目数 | 被丢 |
-|---|---|---|---|---|
-| 8,192 | 8,243 | 0.33% | 111 | 2,090 |
-| 32,768 | 22,263 | 0.88% | 232 | 1,969 |
-| 65,536（部署默认） | 55,737 | 2.2% | 325 | 1,876 |
-| 65,536 | 55,737 | 2.2% | 325 | 1,876 |
-| 131,072 | 131,047 | 5.2% | 1,142 | 1,058 |
-| 226,205（一条不丢的临界值） | 226,205 | 9.0% | 2,199 | 0 |
-
-## 安装
-
-下面三种方法都用 Harness 自带的插件管理器安装（包发布在 npm，名字 `dsh-compaction-vcc`；插件管理器会在 profile 目录里跑 pnpm，装完后宿主配置和每个 agent preset 都能找到它）：
-
-```bash
-dsh plugin --profile web add <spec>
-```
-
-`/compact` 命令（`dsh-command-compact`）和用哪个引擎无关，任何安装方式下都照常工作。
-
-### ⚠️ 先读这一段：装不对会「静默失效」
-
-**如果你的宿主挂载了 agent preset（`standard` / `ptc` / `minimal` / `cordis` 任何一个），
-直接 `dsh plugin add dsh-compaction-vcc` 是不够的。**
-
-原因：每个 preset 用 `isolate` 挂在自己独立的 realm 里，preset 内那条
-`compaction-basic` 会在**它自己的 realm 内**实例化一个引擎。本包插在宿主层的那一行
-**进不去 preset 的 realm**（上游 `leakedServices` 强制要求压缩服务待在 isolate
-realm 里，从外部注入会直接报错）。
-
-结果就是**静默失效**：
-
-| | 状态 |
-|---|---|
-| `recall` / `search` 工具 | ✅ 能用（工具注册是全局的） |
-| `/recall` 命令 | ✅ 能用 |
-| **实际压缩** | ❌ **还是官方 basic 在跑（调模型、出摘要）** |
-
-**判断依据只有一个**——看 `compaction/summary` 事件的 `provider` 字段：
-
-```bash
-zstd -dc <session>.jsonl.zstd | python3 -c "
-import json,sys
-for line in sys.stdin:
-    line=line.strip()
-    if not line: continue
-    o=json.loads(line)
-    if o.get('type')=='compaction/summary':
-        d=o['data']
-        print(o['seq'], d.get('provider'), d.get('model'), 'llm=',d.get('llmStreamCall'))
-"
-```
-
-- `provider = dsh-compaction-vcc` / `model = vcc-compiler` → ✅ 正常
-- `provider` 是聊天模型（如 `zlwb-pool-vision`）、`llmStreamCall: true` → ❌ **还走的是 basic**
-
-**0.3.0 起本引擎会自己在启动后做这项检查，发现 preset 没接管就在日志里打一条
-明确的 `warn`**，不再让你靠猜。开关是 `warnOnPresetTakeover`（默认 `true`）。
-
-挂载了 preset 时，请用**方法 1**（推荐），或方法 2 / 3（要改动预设）。
-没有挂载 preset 的宿主，直接装即可。
-
-> 怎么知道自己有没有挂 preset？看 profile 的 `dsh.profile.bundles` 里有没有
-> `@deepseek-ai/dsh-web-app`（它插入了 `agent-preset-registry`，`config.default: standard`），
-> 或运行 `dsh --profile <name> --dump-config | grep -c "preset-"`。
-
-### ⚠️ 第二种静默失效：两份副本，一份新一份旧
-
-**只在你「换过安装方式」或「同一台机器试过多种装法」时会遇到，但它比上一条更难查。**
-
-两种装法用的是**两个不同的包名**：
-
-| 装法 | 包名（`node_modules/` 下的目录） |
-|---|---|
-| bundle 装法（`dsh plugin add dsh-compaction-vcc`） | `dsh-compaction-vcc` |
-| 别名装法（`add "@deepseek-ai/dsh-compaction-basic@npm:dsh-compaction-vcc"`） | `@deepseek-ai/dsh-compaction-basic` |
-
-**关键：这两个名字都可能真的在被使用，但它们不是一回事。**
-
-- **别名**（`@deepseek-ai/dsh-compaction-basic`）——宿主内置的每个预设
-  （`preset-standard` 等）都在自己的 `isolate` realm 里声明一行
-  `{ id: compaction-basic, name: "@deepseek-ai/dsh-compaction-basic" }`。
-  **预设只认这个名字。** 别名装法就是用我们这份顶替官方那份。
-- **真名**（`dsh-compaction-vcc`）——只是宿主层的 `- id: compaction-vcc` 条目在用它，
-  另外 `recall` / `search` 工具也从这里来。
-
-⇒ **别名不是可有可无的残留。删掉别名 = 所有预设都退回官方 LLM 摘要。**
-而 `recall` / `search` 工具照样能用，所以**看起来一切正常**。
-
-**升级只覆盖你当前用的那个名字**，于是出现一旧一新：
-
-```
-node_modules/dsh-compaction-vcc/                 ← 每次升级都更新
-node_modules/@deepseek-ai/dsh-compaction-basic/  ← 停在第一次装进去的版本
-```
-
-**2026-11-07 实证（一）：两份副本，版本不同。** 机器上
-`dsh-compaction-vcc/` 已是 0.7.0，`@deepseek-ai/dsh-compaction-basic/` 还停在同一晚
-19:59 装的 **0.4.0**。宿主加载的是 0.4.0，压缩产出与 0.4.0 离线编译逐字吻合
-（129 条目），而 0.7.0 应产出 185 条目。排查时静态检查全绿（版本号、入口、
-`role === "tool"` 分支都在），只有实际产出对不上。
-
-**2026-11-07 实证（二）：矫枉过正，把别名删了。**
-同一台机器上「按实证（一）的办法删掉别名」之后，下一次压缩的
-`compaction/summary` 事件里 `provider` 从 `dsh-compaction-vcc` 变成了
-**一个聊天模型**（`zlwb-pool-vision` / `deepseek-v4.1-flash`），正文从
-8 万字符的原文搬运缩成 5 千字符的 LLM 摘要——**8.3 万 token 的对话被概括成一段话**。
-这就是上面那条：别名没了，预设回落到官方摘要引擎。
-
-**⇒ 正确做法不是删别名，而是让两份都更新到同一版本。**
-
-#### 怎么查
-
-**第 1 步：看有多少份、各是什么版本。**
-
-```bash
-find ~/.dsh/profiles/<profile>/node_modules -maxdepth 3 \
-  -path "*compaction*" -name package.json 2>/dev/null \
-  | while read f; do
-      python3 -c "import json;d=json.load(open('$f'));print('$(dirname $f)', '→', d['name'], d['version'])"
-    done
-```
-
-两行、版本相同 = 健康。两行、版本不同 = 有一份旧（**不是删掉，是更新**）。
-只有一行 = 看你有没有挂预设（见下一节）。
-
-**第 2 步：看预设到底解析到谁。**
-
-```bash
-cd ~/.dsh/profiles/<profile> && node -e '
-const {createRequire}=require("module");
-const r=createRequire("file://" + process.cwd() + "/");
-try{
-  const m=r("@deepseek-ai/dsh-compaction-basic/package.json");
-  console.log("别名解析到:", m.name, m.version);
-  console.log(m.name==="dsh-compaction-vcc" ? "✅ 预设会用本引擎" : "❌ 预设会用官方摘要引擎");
-}catch(e){ console.log("❌ 别名解析不到 —— 所有预设都会退回官方摘要引擎"); }
-'
-```
-
-**第 3 步（最硬的判据）：看下一次压缩的 `provider`。**
-
-```bash
-zstd -dc ~/.dsh/sessions/<工作区>/session-<id>/session.v4.jsonl.zstd 2>/dev/null \
-  | python3 -c '
-import sys,json
-for line in sys.stdin:
-    try: o=json.loads(line)
-    except: continue
-    if o.get("type")=="compaction/summary":
-        d=o["data"]
-        kind="LLM摘要(NG)" if "llmStreamCall" in d else "VCC确定性编译(OK)"
-        print(o["seq"], d["provider"], "|", kind)
-'
-```
-
-`provider` 必须是 `dsh-compaction-vcc`。**出现任何聊天模型名 = 跑的是官方摘要引擎。**
-
-#### 怎么修
-
-两份都更新到同一版本。**别删别名。**
-
-```bash
-TGZ=~/dsh-compaction-vcc/dsh-compaction-vcc-X.Y.Z.tgz
-for D in dsh-compaction-vcc @deepseek-ai/dsh-compaction-basic; do
-  T=~/.dsh/profiles/web/node_modules/$D
-  mkdir -p "$T" && tar xzf "$TGZ" -C "$T" --strip-components=1
-done
-```
-
-`package.json` 里两条 `file:` 依赖都指向同一个 tgz 即可：
-
-```json
-"dsh-compaction-vcc": "file:.../dsh-compaction-vcc-X.Y.Z.tgz",
-"@deepseek-ai/dsh-compaction-basic": "file:.../dsh-compaction-vcc-X.Y.Z.tgz"
-```
-
-**别名那条不要写进 `dsh.profile.bundles`**——它只是个顶替用的名字，
-进去会让宿主把它当独立 bundle 再挂一次。
-
-**0.7.2 起本引擎会在启动时自检**，发现同一台机器上还有另一份同名包时打印
-`warn`；自检按**包清单里的 `name` 字段**判断，不按目录名——目录名和包名不一致
-正是别名装法的常态。（0.7.1 的自检按路径字符串判断，会把健康的别名装法误报成
-「没接管」，0.7.2 已修。）
-
-> **一句话记忆**：升级这个包之后如果「没变化」，先数 `node_modules` 里有几份、
-> 各是什么版本，**并且看下一次压缩的 `provider`**。版本号对但行为是旧的，
-> 多半是加载了另一份；`provider` 变成聊天模型，则是别名没了、预设退回了官方摘要。
-
-### 方法 1 —— 顶替内置引擎（别名安装）
-
-> ⚠️ **只在宿主 0.2.x 上有效。0.3.0 起这条路已经不通了，请跳到方法 2 / 3。**
-> 0.3.0 把压缩引擎搬进了每个 agent preset 自己的 `presets/*.patch.yml`，
-> 而且 preset 行解析 `name` 用的是**声明该 preset 的插件的 `baseUrl`**（即 Harness 的
-> 安装目录），**不看 profile**。二者叠加的结果：profile 里装的别名包再也不会遮蔽
-> 官方摘要器，别名装法在 0.3.0 上是**静默失效**——不报错，压缩照样走模型摘要。
-> 判据仍然是下面那条 `compaction/summary` 的 `provider`，但 0.3.0 上就别指望它变绿。
-
-```bash
-dsh plugin --profile web add "@deepseek-ai/dsh-compaction-basic@npm:dsh-compaction-vcc"
-```
-
-**（以下为 0.2.x 的行为。）** dsh 没有「选压缩引擎」的开关，内置预设（`standard`、`code`、`cordis`）在配置里写死了包名 `@deepseek-ai/dsh-compaction-basic`。要让这些内置预设用上本引擎，就**顶替**内置插件：0.2.x 下预设配置里的包名是从 profile 的 `node_modules` 解析的（优先级高于 Harness 自带的安装），所以把本包装到内置这个名字下面，所有内置预设就会自动加载本引擎——不动任何预设文件，预设以后升级也不受影响。
-
-这样顶替是天然安全的：本引擎和官方引擎对外完全兼容——同一个 `ctx.compaction` 接口、**完全相同的依赖注入列表**（`llm`、`tokenMeter`、`sessions`）、相同的事件和报错方式，官方配置里的每一个键也都接受。把别名依赖删掉就恢复官方的引擎。
-
-这种安装方式**不会被识别成 bundle**（Harness 会从自己的安装目录解析 `@deepseek-ai/dsh-compaction-basic` 这个名字，那里是官方包，没有 `dsh.bundle` 声明），所以没有任何自动化——需要把 recall 工具和 `/recall` 命令自己加进 profile 的 `cordis.patch.yml`（新行必须放在 `insert` 列表里；这个文件热重载，不用重启）。行名必须用**别名包名**（这种安装方式下只有它能解析）；引擎行可选，只在需要给"没有压缩配置的预设"（如 `minimal`）提供宿主兜底时才加：
-
-```yaml
-- id: compaction-basic
-  disabled: true                     # 宿主层替换（可选兜底）
-- insert:
-    - id: compaction-instant
-      name: '@deepseek-ai/dsh-compaction-basic'   # 给没有压缩配置的预设兜底
-    - id: tool-recall
-      name: '@deepseek-ai/dsh-compaction-basic/tool'
-    - id: command-recall
-      name: '@deepseek-ai/dsh-compaction-basic/command'
-```
-
-### 方法 2 —— 直接安装 + 让 AI 复制一份预设（dsh 创作模式）
-
-```bash
-dsh plugin --profile web add dsh-compaction-vcc
-```
-
-然后用"预设创作"预设（内置的 `cordis` 预设，即「创造模式」）开一个会话，让 AI 执行：
-
-> 复制 `standard` 预设，把它的压缩引擎行换成 `dsh-compaction-vcc`。
-
-AI 会用 `agentPresets.copy('standard', '<id>')` 创建一份本地预设，在副本里改掉压缩行的 `name`，用 `standingKeyFor('<id>')` 校验能不能正常挂载，还可以通过改 `agent-presets` 行（`config.default: <id>`）把它设为默认。新预设会出现在 UI 选择器里；内置预设不受影响。
-
-本包声明了 `dsh.bundle`，所以直接安装会自动注册成 profile 的配置层：自动禁掉内置的摘要引擎行、自动插入本引擎和 recall 工具（见包内 `cordis.patch.yml`）。宿主这边不用手动配置，只需复制预设。
-
-### 方法 3 —— 直接安装 + 手动配置预设
-
-```bash
-dsh plugin --profile web add dsh-compaction-vcc
-mkdir -p "$DSH_HOME/.agent-presets/<id>"
-# 从你想作为基础的内置预设复制配置和元数据
-# （预设列表里能看到每个预设的真实路径）：
-cp <built-in-preset>/agent.cordis.yml "$DSH_HOME/.agent-presets/<id>/agent.cordis.yml"
-# 在旁边写 preset.yml，包含 name + description
-```
-
-然后手工编辑副本里的压缩组——只改一行 name，仍在同一个隔离域（realm）里：
-
-```yaml
-- id: compaction
-  name: cordis:group
-  group: true
-  isolate:
-    compaction: true
-    toolResultPruner: true      # pruner 必须和引擎在同一隔离域
-  config:
-    - id: compaction-instant
-      name: dsh-compaction-vcc   # 原来是 '@deepseek-ai/dsh-compaction-basic'
-    - id: command-compact
-      name: '@deepseek-ai/dsh-command-compact'
-    # ... 保留 pruner 行
-```
-
-规则：绝不改内置预设的安装文件；保留 isolate 隔离域；真正的检验是 `standingKeyFor` 挂载成功（或直接在预设上开一个会话）——预设列表里的 `broken` 标记只能发现解析错误。
-
-方法 2 和 3 **不需要任何宿主配置行**：上面提到的 `dsh.bundle` 会自动注册好一切。
-
-| 方法 | 内置预设里的引擎 | 要改预设文件吗 | 选择器里多出预设 | 安装成本 |
-|---|---|---|---|---|
-| **1. 别名替换** | ✅ 自动（standard/code/cordis） | 否 | 否 | 一条命令 + 手动 patch |
-| **2. AI 复制副本** | 只有新预设 | 副本 | 是 | 一句提示 |
-| **3. 手动预设** | 只有新预设 | 副本 | 是 | 手动编辑 |
-
-> 每个上下文只能挂载一个 `ctx.compaction` 实现（接口文档写明"每个上下文加载一个实现"）；预设挂载各自有独立的隔离域，所以宿主和预设的实例永远不会冲突。
+**权衡要知道**：对纯叙述、长段落聊天为主的历史，原文截断的信息密度不如模型总结（它把长句截短，而不是提炼合并成几句观点）。vcc 靠保留最近原文尾部 + `(seq N)` 指针随用随取来补偿，但会多花几次检索调用。
 
 ## 开发
 
 ```bash
-npm test        # node --test（编译器单元测试、配置校验、会话集成、引擎）
-npm run check   # 对所有源码做 node --check
+npm test        # node --test（编译器、搜索/翻页、recall、预设接管等全部单元与集成测试）
+npm run check   # 对 src 下入口文件做语法检查
 ```
-
-本包依赖很少：`@deepseek-ai/schemastery` 用于配置校验；其余依赖都是 Harness 自己提供的。`src/compiler.js` 刻意零依赖，没有运行中的 Harness 也能单独跑单元测试。
-
-## 和官方引擎的区别
-
-- 不调摘要模型 → 压缩从几秒变成几毫秒；不花摘要的 token。
-- 不改写 → 事实、文件路径、命令、变量名都一字不差；模型继续用自己的话接着聊。
-- 确定性 → 同样的内容永远压缩出同样的检查点。
-- 之前的检查点原样保留，而不是重新摘要一遍（又快又无损）。
-- 手动 `/compact` 和自动压力压缩都会保留最近的一段原文（优先整回合，`retainTokens` 为**硬上限**：补足整回合时总量永不超出；若最近回合本身就超过上限，只保留该回合内能装下的部分）而不是压缩全部历史，正在聊的内容永远不会被收走；只有更早的部分进检查点。
-- `compaction/summary` 事件携带**压缩后的条目本身**——UI 里可展开的检查点行显示的就是模型实际看到的内容，外面包一层**能自动变长的代码框**（框线永远比内容里的 ``` 长，所以含 markdown 的消息也能整齐地显示成一个代码块），检查点开头还有一段简短的使用指南，告诉模型怎么用 `recall` / `search` 找回被省略的内容。
-- 权衡：对以长对话、叙述为主的历史，检查点的信息密度可能不如 LLM 摘要（长句是截断而不是合并）。正在进行的对话有逐字保留的尾部（`retainTurns`/`retainTokens`）兜底，其余内容都能通过 `(seq N)` 指针 + recall 找回来。
 
 ## 许可证
 

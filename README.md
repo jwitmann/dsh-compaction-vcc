@@ -1,48 +1,74 @@
 # dsh-compaction-vcc
 
-**Your long session gets summarized by a model. The summary is invented text — and the model then reasons from it as if it were fact.**
+## Upstream & License
 
-This plugin removes the model from that step. Compaction becomes deterministic text processing: **a million tokens of history compile in milliseconds, with zero LLM calls, and not one character is rewritten.** Anything cut carries a `(seq N)` pointer back into the durable session log and can be pulled back verbatim with `recall`.
+This project is a fork of [TsFreddie/dsh-compaction-instant](https://github.com/TsFreddie/dsh-compaction-instant) (archived upstream). Since **2.0.0** it carries a split license (full text in [LICENSE](./LICENSE)): upstream work and third-party contributions stay under **MIT**; additions and modifications made in this fork are licensed under **MITNA-1.0 (MIT + NO ANTHROPIC)**, which is source-available and not OSI-approved open source. Credit to the upstream author for the conversation-compiler design, inspired by [lllyasviel/VCC](https://github.com/lllyasviel/VCC).
 
-A **drop-in replacement for `@deepseek-ai/dsh-compaction-basic`** — same seam, same events, same failure vocabulary. On 0.2.x built-in presets load it unchanged; from 0.3.0 the preset row must be rewritten (the alias stopped working) — see [Install](#install).
+<p align="center"><a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/README.zh-CN.md">简体中文</a> · <strong>English</strong></p>
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+<p align="center">
+  <a href="https://www.npmjs.com/package/dsh-compaction-vcc"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-compaction-vcc?label=npm" /></a>
+  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/tingfeng-droid/dsh-compaction-vcc" /></a>
+  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT%20%2B%20MITNA--1.0-red.svg" /></a>
+</p>
 
-> **Maintained by [tingfeng-droid](https://github.com/tingfeng-droid).** Based on [TsFreddie/dsh-compaction-instant](https://github.com/TsFreddie/dsh-compaction-instant) (MIT) — full credit to the original author for the conversation-compiler design this project builds on.
-> The original project is archived upstream. This fork is maintained and tracks the current host API; see [Version history](#version-history) for what changed.
+<p align="center"><strong>LLM-free, verbatim-preserving compaction for DeepSeek Harness.</strong></p>
+<p align="center">Compile old turns into exact text and pointers in milliseconds. Takes over built-in modes automatically — no preset lists to copy on DSH upgrades.</p>
 
-## The problem in one paragraph
+## Highlights at a glance
 
-When context runs out, the built-in engine asks a model to summarize the history. Ask a model to summarize and it fills the details it cannot quite recall with plausible-sounding wording — **and that filled-in material is invented**. It is also hard to notice: the summary reads fluently, and the model then treats **its own summary as a factual premise**. A reworded number or a dropped precondition is enough to put an entire downstream chain of reasoning on a false footing. The longer the session, the more the summary has to cover, and the more chances there are to lose information.
+| What you care about | What vcc gives you |
+|---|---|
+| **Will compaction distort facts?** | **Only original text, never paraphrased.** The model sees either exact words from the log or a pointer naming where the original lives — never a model-rewritten version in between |
+| **How slow and costly is compaction?** | **Zero model calls, zero summary tokens.** 1,000,000 tokens of history compiles in **~153 ms (Chinese) / ~84 ms (English)** without waiting on a model to write prose |
+| **Can compacted content be recovered?** | **Word for word.** Omitted text stays intact in the append-only log, retrievable with `search` and `recall` — including deep inside huge single-line code or JSON |
+| **Is setup painful?** | **Install and restart.** Built-in modes' compaction engines are taken over automatically; no preset YAML to hand-edit |
+| **Will DSH upgrades break it?** | **No re-copying needed.** On each startup vcc reads the host's live preset lists and swaps only the compaction entry, keeping every official preset update |
+| **Easy to undo?** | **One-step rollback.** Disable or uninstall vcc and restart DSH; vcc never writes to on-disk official configuration |
 
-## Why keeping original tokens prevents hallucination
+## Why dsh-compaction-vcc
 
-This is the most important design trade-off in the project, so it deserves its own section.
+When context runs low, stock DSH compaction asks a model to summarize the conversation. **A summary is text the model rephrased from memory**: details it cannot quite recall get filled in with plausible wording, and a number, constraint, or precondition can quietly change — after which the model treats its own summary as fact. It also costs an extra model call that is slowest and most expensive on a cold cache.
 
-**LLM-summarization compaction manufactures hallucination.** Ask a model to summarize history and it will fill in the details it cannot quite recall with plausible-sounding wording — **and that filled-in material is invented, not factual**. Worse, it is hard to detect: the summary reads fluently and looks reasonable, and the model then treats **its own summary as a factual premise** for further reasoning. A paraphrased number, a reworded caveat, or a dropped precondition is enough to put an entire downstream chain of reasoning on a false footing.
+vcc replaces summarizing with compiling:
 
-**Keeping original tokens cuts that path off at the root.** This engine **only moves original text, never rewriting a single character**:
+- **Original text and pointers only**: every body line in a checkpoint comes verbatim from the session log; omitted material is marked with `(seq N)` / `(result N)` pointers, never a model paraphrase.
+- **Zero model calls, millisecond latency**: no network, no inference queue. Measured on this machine: **1,000,000 tokens of history → ~153 ms (Chinese) / ~84 ms (English)** (best of 3 runs).
+- **Every original stays recoverable**: text moved out of the live context remains in the append-only session log, readable word for word with the bundled `recall` and `search` tools.
+- **Automatic takeover of built-in modes**: no hand-copying twenty-plus preset plugin rows into your profile configuration. When a DSH upgrade adds or removes tools in a mode, vcc follows the fresh list automatically.
+- **Fails safe, never locks you out of sessions**: takeover happens in memory on a registration object and writes nothing to disk. Unrecognized or disabled entries are left untouched. Disable or uninstall vcc and restart DSH to return to stock compaction.
 
-- Every elision carries a `(seq N)` pointer back to the original event in the durable log;
-- The model can call `recall` at any time to pull the full original text back **verbatim**;
-- So the model ever sees only two things: **original tokens**, or **an explicitly marked pointer saying "content elided here — retrieve it at seq N"**. There is no third kind.
+> **Drop-in replacement for `@deepseek-ai/dsh-compaction-basic`**: identical service seam, events, `ctx.tokenMeter` accounting, and failure vocabulary. The built-in `/compact` command works unchanged.
 
-Put differently: **summarizing compression lets a model rewrite the original; this engine archives the original verbatim and merely typesets it more tightly.** The former quietly produces fabrication; the latter has no structural room for it.
+## Quick start
 
-This matters most in long sessions: the longer the context, the more a summary has to cover, and the more chances there are to rewrite and lose information — whereas pointer-based archiving costs **a few bytes per elision**, essentially independent of history length.
+Supports DSH `>=0.2.2-rc.1 <0.5.0-0` (including 0.3.x and 0.4.x prereleases). Automatic takeover applies to built-in modes that mount the stock compaction engine (such as Standard and PTC).
 
-## Key features
+1. **Install the plugin**: in DSH go to **Plugins → Add plugin**, enter `dsh-compaction-vcc`, and install and enable it. Or run:
+   ```bash
+   dsh plugin --profile web add dsh-compaction-vcc
+   ```
+   Replace `web` with your profile name (for Desktop, typically `desktop`).
+2. **Restart DSH normally once** so the plugin loads.
+3. **Check it**: send a few messages and run `/compact`. It should finish in **well under a second**, with no model writing a summary, and produce original text with `(seq N)` pointers. To pull back elided originals, the model can call `search` and `recall` itself — or you can type `/recall <keyword>`.
+4. **Switch back to stock compaction**: disable or uninstall `dsh-compaction-vcc` on the Plugins page and restart DSH normally. You do not have to restore any configuration file.
 
-- **LLM-free** — compaction never invokes a model. No summarizer prompt, no inference latency, no token spend; the compile is deterministic text processing. Measured on this machine: **1,000,000 tokens of history → 153 ms** (Chinese) / **84 ms** (English), 3-run best, no model calls.
-- **Near-lossless** — output contains only original tokens; every cut is marked and points at its durable `seq`, and prior checkpoint body entries are kept verbatim by default (only redundant wrapper/guide/header/footer framing is stripped; opt-in `elidePriorCheckpoints: true` replaces them with recall lines).
-- **Instant** — a single deterministic pass over the shadowed nodes; no network, no model, no KV-cache concerns.
-- **Contract-exact drop-in** — same seam, events, provenance and failure vocabulary as `compaction-basic`. On 0.2.x every built-in preset loads it unchanged (alias install); **from 0.3.0 the alias no longer works and the preset row itself must be rewritten** — see [Install](#install).
+### How do I know vcc is actually running?
 
-## Example
+The fastest check is speed and shape: vcc returns almost instantly and produces verbatim text plus pointers, whereas the stock engine waits on a model to write prose.
 
-A region containing a user request, an assistant text + tool call, and its result compiles to:
+If you inspect the session event log, the authoritative field is `provider` on `compaction/summary` events:
 
-```
+- `provider = dsh-compaction-vcc` (`model = vcc-compiler`) → ✅ vcc is running
+- `provider` is a chat model name and `llmStreamCall: true` → ❌ that mode is still using the stock model summarizer
+
+> **Note**: vcc never steals a preset whose compaction row is disabled (`disabled: true`) or already replaced by another engine. The engine's startup self-check (`warnOnPresetTakeover`, on by default) logs one warning listing any presets still using the stock summarizer, so you never have to guess.
+
+## What a checkpoint looks like
+
+A span containing a user request, an assistant reply, and a tool call compiles to:
+
+```text
 [user]
 please fix the bug
 [assistant]
@@ -52,548 +78,141 @@ on it
 next question
 ```
 
-Every tool call is ONE line: the key argument for whitelisted tools (`toolArgTools`), name-only for the rest (`* job_kill (seq 9 -> result 10)`), nothing at all for `hideTools` rows. Tool results never occupy entries — the `-> result N` pointer keeps them one `recall(type:"result")` away. Long user/assistant text is truncated to its budget with `...(truncated from seq N)`; every elision names the durable event that still holds the full content.
+- **Tool calls are one line each**: whitelisted tools show their key argument; other tools show their name only (`* job_kill (seq 9 -> result 10)`).
+- **Tool results take no entry slots**: a `-> result N` pointer keeps each one a single `recall(type:"result", id:"N")` away.
+- **Long messages truncate to budget with a pointer**: oversized turns are cut with `...(truncated from seq N)` naming the event that holds the full text.
+- **Active work stays verbatim**: `retainTurns` (default: keep the last `1` complete turn) and `retainTokens` (hard tail ceiling, default `20480`) keep the current working tail intact; only older turns go into the checkpoint.
 
-## Recall: the lossless read-back layer
+## Getting originals back: `recall` and `search`
 
-The package also ships the counterparts that close the near-lossless loop — **same-session recall** for the agent and the human. Because the session log is append-only, every token the compiler ever elided is still recoverable:
+The package ships three read-back entry points for **the current session**. They only read the session log, so you can also mount them alongside a different compaction engine:
 
-| Entry point | Module | What it does |
+| Entry point | For whom | What it does |
 |---|---|---|
-| `recall` **tool** (model-facing) | `dsh-compaction-vcc/tool` | Typed restore: `type:"seq"` with `(seq N)`/`(seqs A-B)` markers, `type:"result"` with the `result N` pointer, `type:"checkpoint"` with a `[checkpoint N]` ordinal — restores exact original content up to the budget; optional `query` (literal) and `offset` (char offset) seek and page deep inside one large event |
-| `search` **tool** (model-facing, grep) | `dsh-compaction-vcc/tool` | Keyword/regex search over the whole durable log — including content elided by compaction — returning matching events with their `(seq N)` pointers; lines over 800 chars render a compact match window with `[chars A-B of L]`, ready for `recall` seek; optional `afterSeq`/`throughSeq` pages matching events inside a fixed seq window |
-| `/recall` **command** (human, grep) | `dsh-compaction-vcc/command` | `/recall <keyword|regex>` appends a durable `form: "recall"` user message with the matching events and their seq pointers, so the next model turn sees them |
-| Shared cores | `dsh-compaction-vcc/recall` + `dsh-compaction-vcc/search` | Seq parsing (`12`, `3-7`, `seq 12` / `seqs 3-7`), log expansion, budgets, projection; regex compilation and hit rendering |
+| `recall` **tool** | the model | Typed restore: `type:"seq"` with `(seq N)` / `(seqs A-B)`, `type:"result"` with `result N`, or `type:"checkpoint"` with a checkpoint number |
+| `search` **tool** | the model | Keyword/regex search across the whole durable session log (including compacted content), returning hits with `(seq N)` pointers |
+| `/recall` **command** | you | `/recall <keyword or regex>` appends matching originals and their pointers to the conversation so the next model turn sees them |
 
-Recall keeps **everything**: text, reasoning, raw tool-call arguments, nested tool-result content; log-only events render as labeled data dumps; missing seqs are reported; a `maxRecallTokens` budget (default **16000**) cuts with a provenance marker and counts the skipped remainder; searches cap shown hits (`maxSearchHits`, default **50**). Both plugins are separate rows, so they can be mounted next to **any** compaction backend — they only read the durable log.
+A single `recall` call returns up to **`maxRecallTokens`** tokens by default (`16000`), and `search` shows up to **`maxSearchHits`** hits per page by default (`50`).
 
-**Long single lines and deep retrieval:** head-only budget truncation alone cannot surface a match sitting at char 160,000 of one minified line or base64 run — even though the match is in the log. These retrieval aids close retrieval blind spots:
-- **`search` long-line windows:** a matched line longer than **800** characters renders a compact window (~200 chars before, ~300 after the first match, surrogate-safe) labeled `… [chars A-B of L]`, instead of dumping the line's head into the budget. When any hit was windowed or budget-cut, the footer replaces "use recall … to restore any hit's full original content" with explicit `recall` `query`/`offset` seek instructions (and `/recall` appends these compact windows to the session too).
-- **`recall` optional `query` / `offset`:** `query` is a **literal** (non-regex, case-insensitive) substring of **1–500** chars (metacharacters like `a.b+c?` match literally); `offset` is a non-negative UTF-16 character offset into `projectMessageText(message)` (excluding the `[seq N: role]` header). Passing either returns a window around the match at/after `offset` (or from `offset`) plus a `[window: seq N chars A-B of L …; next offset=B]` receipt — character offsets and `next offset` describe the exact emitted slice with no whitespace-strip drift, and trailer tokens are counted inside the budget. Continue paging by passing `offset = next offset`. For deep search hits, the most reliable flow is to pass a distinctive snippet from the search window as `recall`'s `query` (search's `[chars A-B of L]` is relative to that one sanitized line, whereas `offset` is relative to the whole projected message). Omitting `query` and `offset` keeps recall output byte-identical to previous releases.
-- **`search` optional `afterSeq` / `throughSeq` (fixed-window cursor paging):** unpaged `search` and `/recall` output are **byte-identical to previous releases for plain-data inputs** (neither cursor parameter passed). Pass `afterSeq` (non-negative integer, e.g. `0`) and/or `throughSeq` to page matching events with `afterSeq < seq <= throughSeq` in ascending `seq` order (`afterSeq` defaults to `0`; omit `throughSeq` on the first paged call to bind it to the current max log seq, then **pass the same `throughSeq` back on every later page**). Binding `throughSeq` keeps the window fixed while paging so events appended mid-walk — including the model's own `search` tool calls/results — can never extend the walk or cause an unbounded cursor loop. Every paged seq is `>= 1`, so every paged `(seq N)` pointer works with `recall(type:"seq")`. The **final paragraph** of a paged reply is always a `[search page ...]` receipt line containing the seq range `(afterSeq, throughSeq]` and either `next afterSeq=N` (more matching events remain in the window) or `no next afterSeq` (stop paging). Paged `kind` and body lines flatten line terminators (`U+2028`/`U+2029` become spaces in paged bodies; `kind` also flattens `\r`/`\n`) and body lines are indented with "  N: ", so `m`-anchored line-start `^[search page` or `^[seq N:` matching sees only real receipts and headers; still prefer reading `next afterSeq` from the final receipt paragraph (or structured `nextAfterSeq`), since hit bodies can quote receipt-like strings inline. Inside the window pages use **contiguous-prefix packing**: a block that does not fit whole in the remaining budget is deferred whole to the next page rather than cut-and-skipped. Only a lone first block that alone exceeds the entire page budget is body-cut once (always keeping its full `[seq N: role]` header intact), explicitly named in a `[body cut by search budget on seq N ...]` note with a direct `recall(type:"seq")` pointer. For non-negative `maxRecallTokens`, every paged page's `tokens` (`estimateEntryTokens` sum) stays `<= maxRecallTokens`. If the first unlisted matching hit's header cannot fit remaining budget on a page (possible even with positive tool `maxRecallTokens` values such as `5`, or `maxRecallTokens <= 0` / `maxSearchHits < 1` on direct calls), when no hits have been listed on that page yet, the page lists `0` hits and ends with an explicit `[search page incomplete: ...; no next afterSeq]` receipt preceded by a note explaining that the next unlisted matching hit's header does not fit current limits and advising pattern narrowing — rather than advancing the cursor past unshown events. Parameter validation matches `recall`: non-integer tool arguments fail `dsh-tools` validation (`INVALID_ARGS`), negative or unsafe integers fail with `SEARCH_INVALID_CURSOR`, and direct `searchSession` calls throw `InvalidSearchCursorError`. Note on prompt cost: this adds two optional parameters and a short cursor note to the `search` tool schema sent in model requests (measured `+200` `countTokens` / `+255` `estimateEntryTokens` in tool-schema JSON); conversation message bodies and checkpoint text are unchanged.
+### Long single lines and deep reads
 
-Every checkpoint also frames a short **RECALL guide** at its head, telling the model exactly how to use `recall` / `search` to recover elided content. When a prior checkpoint is elided under cap pressure it never vanishes silently: it leaves a single `[checkpoint N]` line (N = compaction ordinal, 1 = oldest), which `recall(type:"checkpoint", id:"N")` restores in full (up to the per-call `maxRecallTokens` budget; follow `query`/`offset` windows to page deeper).
+When one line is hundreds of kilobytes long (minified JS, a long base64 string, a big JSON payload), head-only truncation never reaches a match deep in the line. vcc closes that gap with three tools:
 
-### Prior checkpoints: default framing strip vs. optional `elidePriorCheckpoints`
+- **Windowed search hits**: a matched line longer than **800** characters renders a compact window around the first match labeled `… [chars A-B of L]` instead of dumping its prefix into the budget.
+- **`recall` with `query` / `offset`**: pass a **literal 1–500 char `query`** (never treated as regex, case-insensitive) or a non-negative character **`offset`**, and `recall` returns a bounded window plus a `[window: ... next offset=B]` receipt. Each seek window is **4800 characters** wide — pass the returned `next offset` to page forward. Omitting both keeps output byte-identical to older releases.
+- **Cursor paging for `search`**: when more matches exist than fit on one page, pass `afterSeq` (exclusive) from the previous page's receipt into the next `search` call (optionally holding `throughSeq` fixed) to walk the rest in seq order. Calls without paging parameters return byte-identical legacy output.
 
-Carrying prior checkpoint **body entries** verbatim into the next checkpoint is a deliberate design trade-off: earlier decisions stay directly on the model's live surface instead of depending on the model choosing to run a retrieval tool. The rising post-compaction context floor that comes with verbatim carry-over is an accepted part of that trade-off, **not** a bug.
+### Prior checkpoints without stacking wrappers
 
-What is redundant, though, is carrying each prior checkpoint's *packaging* along with its body — the inner `<compacted-checkpoint>` tags, the shared `RECALL_GUIDE` (a fresh copy is always emitted at the head of the new checkpoint), and stale `自动压缩` / `## Compiled checkpoint` headers and cap/retention footer lines. By default (no config switch), `stripPriorCheckpointFraming` removes **only** those verified outer-frame and boilerplate lines from our own checkpoint format and keeps every body entry verbatim. It never searches-and-deletes tags inside entry text (so tags or guide text quoted in conversation survive), and non-standard or unframed checkpoint content is left byte-identical.
+Across several compactions, nesting each previous checkpoint's full frame (tags, guide, headers, body) inside the next makes wrappers pile up.
 
-For users who deliberately want a smaller post-compaction floor and accept extra retrieval hops, `elidePriorCheckpoints` (**cordis config only, default `false`, not in the settings namespace**) replaces each in-span prior checkpoint body with one recall line such as:
+**By default vcc strips framing, never bodies**: redundant inner `<compacted-checkpoint>` tags, repeated `RECALL` guides, and stale header/footer lines are removed while **every prior checkpoint body entry is carried over verbatim**. Only verified framing produced by this engine is stripped; unrecognized formats pass through byte-identical, and tags or guide phrases quoted inside conversation text are never deleted.
 
-```text
-[checkpoint N] prior checkpoint body elided — restore via recall(type:"checkpoint", id:"seq ...") (head up to maxRecallTokens; use query/offset to locate deeper content) or search
-```
+If you prefer a smaller resident context and accept extra retrieval calls, set `elidePriorCheckpoints: true` (**default `false`**) to replace in-span prior checkpoint bodies with a one-line `[checkpoint N]` recall pointer. The durable log is untouched either way.
 
-That line uses `kind: "marker"`, so it is protected from early cap-elision and never produces a duplicate `[checkpoint N]` block. Original checkpoint events stay untouched in the append-only durable log, and ordinal numbers stay aligned with `recall(type:"checkpoint", id:"1")` because ordinals are computed from durable log events, not live surface nodes.
+## Pairing with other plugins
 
-## Pairing with `dsh-tingfeng`: keep rules and memory verbatim too
+Compaction covers **rewriting history in the current session**. If you also care about **rules and long-term memory** or **finding originals from earlier sessions**, these two independent plugins pair well with it (each works fine on its own):
 
-Keeping the **conversation** verbatim is only half of it. A long session carries two other kinds of text that get rewritten by summarization compaction, and they matter more than anything else in the context:
-
-- the **rules** the agent must follow (workspace instructions, tool contracts);
-- the **memory** injected every turn (stable facts, preferences, project knowledge).
-
-An LLM summarizer compresses those too. And a rule is exactly the kind of text where a paraphrase is not a downgrade but a **behaviour change**: "when the conclusion conflicts with the evidence, change the conclusion" turned into "be careful with conclusions" is a different instruction, and the agent has no way to notice the edit.
-
-[`dsh-tingfeng`](https://github.com/tingfeng-droid/dsh-tingfeng) — the memory plugin this engine is developed alongside — closes that half:
-
-- it re-injects rules and memory **verbatim** after compaction, so the injected blocks stay original text and never become a compressed paraphrase;
-- it marks them with its own `source.kind`, which lets this engine tell an injected block apart from live dialogue.
-
-**The two features cooperate through one config flag.** With `elideCheckpointInjectedBodies: true`, this engine replaces the *stale copy* of a memory/rules block inside an old checkpoint with a one-line pointer, because the memory plugin will inject a fresh copy anyway. That flag is only safe because of the marking above: the engine can find the block boundaries instead of guessing them.
-
-```
-compaction-vcc        keeps the conversation verbatim, archives what it elides
-      +
-dsh-tingfeng          re-injects rules + memory verbatim after every compaction
-      +
-elideCheckpointInjectedBodies: true
-      ↓
-no summarizer anywhere in the loop — nothing in the context is ever rewritten
-```
-
-**What you get:** after many compactions, the agent can still quote your rules word for word, still tell a number *you measured* from a number *it estimated*, and still recall which conclusions were overturned. With summarization compaction, those three all collapse into a fluent paragraph that reads like fact.
-
-> **Note on `elideCheckpointInjectedBodies`.** It is off by default. 0.7.3 fixed a data-loss bug in this exact path (a truncated block lost its closing tag and the span ran on into live dialogue — 56,485 characters elided, ~4,000 of them real turns). Fixed and covered by a regression test, but this is the one setting that walks block boundaries, so pin a version you have tested if you enable it. If you do not run `dsh-tingfeng`, leave it off.
-
-### The third link: is last week still findable?
-
-The two plugins above cover **this session**: the context gets shorter, and the cut text stays in the log and is re-injected verbatim. But in a different session — or a week later, asking "what did that decision actually say" — in-session read-back cannot help.
-
-[`dsh-tingfeng2`](https://github.com/tingfeng-droid/dsh-tingfeng2) covers that: a sidecar persistent index that searches original text across every workspace and reads back spans that compaction hid, with credential-shaped values masked and an explicit opt-in to restore them.
-
-| Project | Covers | Without it |
+| Plugin | Scope | In one sentence |
 |---|---|---|
-| **`dsh-compaction-vcc`** (this package) | Compaction never rewrites | Details get "summarized" into plausible-sounding wording nobody can spot |
-| [`dsh-tingfeng`](https://github.com/tingfeng-droid/dsh-tingfeng) | Rules and memory survive compaction verbatim | Rules drift into a different meaning across a long session |
-| [`dsh-tingfeng2`](https://github.com/tingfeng-droid/dsh-tingfeng2) | Cross-session recall of original text | Past conclusions are only as good as memory |
+| **`dsh-compaction-vcc`** (this project) | Compaction and read-back in the current session | Zero-model compilation, verbatim text with `(seq N)` pointers, `recall` to restore |
+| [**dsh-tingfeng**](https://github.com/tingfeng-droid/dsh-tingfeng) | Long-term memory and rules | Layered runtime memory and project documents, with verbatim model-free memory writes |
+| [**dsh-yuanji**](https://github.com/tingfeng-droid/dsh-yuanji) | Cross-session history search | Search past sessions by Chinese keywords or identifiers, persistent index across restarts, automatic credential masking |
 
-All three are independent and installable on their own. They share one principle: **generate nothing, rewrite nothing — move original text only.**
+About rules re-injection: dsh-tingfeng provides rules and runtime memory verbatim in context as needed. vcc also retains a compatibility switch, `elideCheckpointInjectedBodies` (**default `false`**), which replaces marked legacy memory-snapshot blocks inside old checkpoints with pointers. Leave it off by default; enable it only if you know the exact injection-block markers in use and have tested that pairing.
 
-The verification method behind them (14 rounds of red-teaming, dual-predicate checks, and how a release is honestly closed with known gaps) is written up in **[red-team-loop](https://github.com/tingfeng-droid/dsh-tingfeng2/tree/main/docs/red-team-loop)**.
+## Configuration: where settings go
 
-## Configuration
+### Where do engine options live when takeover is active?
 
-All fields optional; defaults shown.
+When takeover is active, engine options come from the three layers below (listed from lowest to highest precedence for the fields they cover):
+
+1. **Built-in engine defaults (fallback)**: `thresholdRatio` defaults to `0.5`, `auto` defaults to on, etc. — see the table below.
+2. **Takeover row `config.engineConfig` (overrides built-in defaults — recommended place for preset-wide tuning)**. A swapped preset row starts with `{}` (engine defaults). To give it custom defaults — for example `thresholdRatio: 0.7` — write them under **`engineConfig`** on the **takeover row** in your profile's `cordis.patch.yml`:
+   ```yaml
+   - id: compaction-vcc-preset-takeover
+     name: dsh-compaction-vcc/preset-takeover
+     config:
+       engineConfig:
+         thresholdRatio: 0.7
+         checkpointCap: 393216
+         retainTokens: 20480
+   ```
+   Remember that `config` in a patch row is replaced as a whole, so restate every `engineConfig` key you want to keep.
+3. **The `compaction-vcc` settings namespace in `settings.yaml` (highest precedence for its 5 fields)**. On hosts exposing `settings.register()` (standard 0.3+ web/desktop profiles), the engine reads the `compaction-vcc` settings namespace. It exposes only `auto`, `thresholdRatio`, `retainTurns`, `retainTokens`, and `checkpointCap`. Values written there **override the same keys from `engineConfig`**; all other options still come from `engineConfig`. There is **no graphical settings card** for this namespace — edit `settings.yaml` or use the settings API.
+
+> **Two gotchas to avoid**: (a) `config` on the stock `compaction-basic` row (such as `headroomTokens`) belongs to the official engine and is deliberately **not copied**, so vcc's schema never rejects it. (b) `config` on the `compaction-vcc` row in `cordis.patch.yml` applies only to the **host-plane fallback instance**, **not** to vcc instances swapped inside presets.
+
+### All engine options
+
+Every key is optional; "Default" is what you get with no configuration at all.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `thresholdRatio` | `0.5` | Fraction of the routed model's context window that triggers automatic compaction |
-| `retainTurns` | `1` | Preferred complete recent turns kept verbatim (automatic and manual `/compact`); never overrides the ceiling |
-| `retainTokens` | `20480` | **Hard** retained-region token ceiling: older whole turns are added only while the total fits, and when the latest turn alone exceeds it, only the fitting suffix of that turn is kept |
-| `auto` | `true` | Register `agent/pre-step` pressure and `agent/request-finish` overflow recovery |
-| `checkpointCap` | `393216` | Total budget for one compiled checkpoint (compiler tokens): a checkpoint compiled from a smaller span stays near-lossless, a larger one elides down to this cap |
-| `maxTokens` / `checkpointScale` | `8192` / `0.1` | **Deprecated** — accepted for drop-in compatibility but **ignored**: the budget is the cap alone (no floor, no proportional scaling) |
+| `thresholdRatio` | `0.5` | Context-window fraction that triggers automatic compaction |
+| `retainTurns` | `1` | Preferred complete recent turns kept verbatim (automatic and manual `/compact`; never exceeds `retainTokens`) |
+| `retainTokens` | `20480` | **Hard** retained-tail token ceiling: older turns are added whole only while they fit; if the latest turn alone exceeds it, only the fitting suffix is kept |
+| `auto` | `true` | Register automatic compaction listeners (pressure on `agent/pre-step` and overflow recovery on `agent/request-finish`) |
+| `checkpointCap` | `393216` | Compiler-token budget for one checkpoint; larger spans elide down to this cap (`maxTokens` and `checkpointScale` are legacy keys with no effect) |
 | `textTokens` | `8192` | Budget per assistant text block |
 | `userTextTokens` | `16384` | Budget per user text block |
-| `toolCallTokens` | `128` | Budget per tool-call one-liner (never rescaled — see the elision rules) |
-| `toolResultExcerptTokens` | `256` | Accepted for compatibility; **inert** — tool results no longer occupy entries |
-| `includeReasoning` | `false` | Keep reasoning blocks in the checkpoint |
-| `stripNoiseXml` | `true` | Strip configured noise wrappers from user text |
-| `noisePatterns` | see compiler | Noise XML regex sources, applied with the `gs` flags |
-| `elidePriorCheckpoints` | `false` | **Cordis config only.** When `true`, replaces each in-span prior checkpoint body with one `[checkpoint N]` recall line instead of carrying its body verbatim (trades resident summary tokens for extra `recall`/`search` calls). Default `false` keeps prior bodies verbatim while stripping only redundant outer framing |
-| `toolKeyFields` | built-ins | Extra tool-name → argument-field map for one-liners |
-| `toolArgTools` | see compiler | Whitelist whose key argument renders in the one-liner (`read`/`write`/`edit`/`glob`/`grep`/`bash`/`shell`/`web_search`/`skill`/`subagent`/…); every other tool is name-only |
-| `hideTools` | — | Bookkeeping tools dropped from the checkpoint entirely |
-| `modelPolicies` | — | Per provider/model overrides of `thresholdRatio`/`retainTurns`/`retainTokens` |
-| `compactionRetries` / `maxOverflowRetries` | `1` / `1` | Retry budgets, same semantics as basic |
-| `summarizationProvider` / `summarizationModel` | — | Accepted for config drop-in compatibility; **inert** — this backend never routes a model |
+| `toolCallTokens` | `128` | Budget per tool-call one-liner (never rescaled) |
+| `toolResultExcerptTokens` | `256` | Accepted for compatibility only; **inert** — tool results take no body entries |
+| `includeReasoning` | `false` | Keep model reasoning blocks in the checkpoint |
+| `stripNoiseXml` | `true` | Strip common environment/hint wrappers from user text (`noisePatterns` defaults to `<ide_opened_file>`, `<ide_selection>`, `<system-reminder>`, `<command-message>`, `<task-notification>`) |
+| `noisePatterns` | built-ins | Regex sources for noise tags (matched with `gs` flags) |
+| `elidePriorCheckpoints` | `false` | Replace in-span prior checkpoint bodies with `[checkpoint N]` recall pointers to shrink resident context |
+| `elideCheckpointInjectedBodies` | `false` | Replace marked legacy injected-body blocks with pointers (off by default; see notes above) |
+| `elideSourceKinds` | empty | Also elide lines from listed `source.kind` values (nothing extra by default) |
+| `toolKeyFields` | built-ins | Extra tool-name → argument-key mapping for one-liners |
+| `toolArgTools` | built-in whitelist | Tools whose key argument is shown on one-liners; other tools are name-only |
+| `hideTools` | empty | Tools omitted from checkpoints entirely |
+| `modelPolicies` | empty | Per-`provider` / `model` overrides of `thresholdRatio`, `retainTurns`, `retainTokens` |
+| `compactionRetries` / `maxOverflowRetries` | `1` / `1` | Compile retries and context-overflow retries, same semantics as stock |
+| `summarizationProvider` / `summarizationModel` | — | Accepted for compatibility only; **inert** — vcc never calls a model |
+| `warnOnPresetTakeover` | `true` | Log a one-time startup warning if any preset is still running the stock summarizer |
+| `debug` / `debugLogPath` | `false` | Write per-compile diagnostic logs to a file |
 
-The tool and command plugins each take their own `{ maxRecallTokens?: 16000, maxSearchHits?: 50 }` config.
+The `recall` tool (`tool-recall` row), `search` tool, and `/recall` command (`command-recall` row) accept their own `maxRecallTokens` (default `16000`) and `maxSearchHits` (default `50`). The `search` paging inputs `afterSeq` (exclusive) and `throughSeq` (inclusive) are passed by the model per tool call and need no config entries.
 
-> **Cordis config gotcha:** the plugin row's config passes through the schemastery schema, whose `~standard` adapter injects **`[]` for every absent array key** (`toolArgTools`, `hideTools`, `noisePatterns`, `toolKeyFields`, `modelPolicies`). The resolver treats an empty list as *unset* and falls back to the defaults — so a missing `toolArgTools` keeps the built-in whitelist (never disable it by writing `toolArgTools: []`; empty means default). `debug: true` writes per-compile diagnostics to the configured `debugLogPath` (default `$DSH_HOME/compaction-debug.log`).
+> **Empty-array gotcha:** host schema normalization may fill absent array options with `[]`. vcc treats an empty array as *unset* and falls back to built-in defaults — so do **not** write `toolArgTools: []` expecting to disable argument display; empty means the default whitelist.
 
-Budgets are enforced twice — by token count and by a `budget × 4` character ceiling — so pathological unbroken runs (base64 blobs, minified files) cannot bypass them. Tool calls are **always one line**: they are never rescaled, and the cap loop shrinks only the conversation-text budgets (floor **32 tokens** each). If the compiled region still exceeds the cap, the oldest **tool rows** are removed first (`[N tool/result entries elided: seqs a-b]`), and only then the oldest remaining entries (`[N earlier entries elided: seqs a-b]`) — tool calls can never squeeze the dialogue out. The newest content always survives.
+<details>
+<summary><strong>Technical details: elision order, tokenizer, and how takeover works</strong></summary>
 
-### Settings namespace (no UI)
+- **Budgets and elision order**: per-entry budgets apply both by token estimate and by a `budget × 4` character ceiling, so unbroken base64 or minified strings cannot bypass them. Tool calls stay one line and are never rescaled. If a checkpoint still exceeds `checkpointCap`, the oldest **tool rows** are elided first (`[N tool/result entries elided: seqs a-b]`), then the oldest remaining entries (`[N earlier entries elided: seqs a-b]`). Elision ranges report the min–max seq across dropped entries.
+- **Tokenizer**: a character-class heuristic — runs of ASCII letters or digits count as 1 token each, punctuation per character, whitespace free, and other code points 1 each (1 per CJK character, 2 for an emoji). Every cut lands on code-point boundaries, never splitting surrogate pairs. DSH's own token meter (used for the shrink check and `/compact` stats) uses a separate character estimator; the two intentionally coexist.
+- **How automatic takeover works**: the bundle's `cordis.patch.yml` disables the host-plane `compaction-basic` row, inserts the host-plane engine, `tool-recall`, and `command-recall`, and inserts one `compaction-vcc-preset-takeover` row (`src/preset-takeover.js`, exported as `dsh-compaction-vcc/preset-takeover`). That row injects `agentPresets` and wraps `agentPresets.register` at plugin load time: before each preset declaration reaches the registry, it walks the plugin tree in place and replaces every enabled row whose `name` is `@deepseek-ai/dsh-compaction-basic` (or a subpath) with `dsh-compaction-vcc` and `config = engineConfig ?? {}`. Row `id`, groups, isolate realms, and sibling rows are untouched. The swap is idempotent and writes no files; any error inside the swap is caught and logged at most once, and the original `register` always runs. Disposing the plugin restores the original `register` method (already-mounted preset revisions are rebuilt on the next DSH restart).
 
-The engine exposes a **user-owned settings namespace** (`compaction-vcc`) on every deployment that composes the settings domain (the standard web/desktop profiles do). The editable subset, persisted to `settings.yaml` and layered **over** the plugin row's cordis config:
+</details>
 
-| Field | Meaning |
-|---|---|
-| `checkpointCap` | Total compiler-token budget for one checkpoint (default 393216) |
-| `auto` | Register automatic between-step compaction |
-| `thresholdRatio` | Context-window fraction that triggers automatic compaction (default `0.5`) |
-| `retainTurns` | Preferred complete recent turns kept verbatim (default `1`) |
-| `retainTokens` | **Hard** retained-token ceiling: whole turns (or, when the latest turn is larger, a fitting suffix of it) never exceed it (default `20480`) |
+## Measured compression (real sessions, no dropped entries)
 
-Everything else (`modelPolicies`, `toolArgTools`, `debug`, `debugLogPath`, the deprecated `maxTokens`/`checkpointScale`, …) stays cordis-config-only. The settings layer never breaks the engine: every settings write is re-validated by the full config resolver before it is persisted, and non-exposed entry fields keep their composed values. Without a settings service the engine behaves exactly as before (composition entry only).
-
-> **⚠️ There is no graphical settings card.** The `dsh.client` declaration was removed outright in 0.2.0 (see the version table below). The namespace above still exists and is still readable/writable through the settings API, but it is **not rendered as UI controls** — edit `cordis.patch.yml` → `compaction-vcc.config` instead.
-
-### Tokenizer and multilingual behavior
-
-The tokenizer is a character-class heuristic: ASCII letter runs and digit runs count as one token each, punctuation is per-character, whitespace is free, and every other code unit is its own token. Concretely:
-
-| Content | Tokens |
-|---|---|
-| CJK (`你好，世界！`) | 1 per code point (6) |
-| Cyrillic / Arabic | 1 per code unit |
-| Accented Latin (`café`) | ASCII runs stay grouped (`caf` + `é`) |
-| Emoji (`😀`) | 2 (surrogate pair) |
-
-Every truncation, excerpt, and cap cut is taken at a **code-point boundary** — a slice never leaves a lone surrogate half, so emoji and other astral characters always reach the model intact (pinned by `test/multilang.test.js`). The character-density ceiling follows the DeepSeek docs conversion (quick_start/token_usage): about 0.3 tokens per non-CJK character and 0.6 per CJK character.
-
-The harness token meter (used for the shrink guarantee and `/compact` reporting) is a separate `chars / 4 + block overhead` estimator; the two deliberately coexist — see the top-level design notes.
-
-## Guarantees
-
-- **Instant** — the compile is a single deterministic pass over the shadowed nodes; no network, no model, no KV-cache concerns.
-- **Near-lossless** — output contains only original tokens; every cut is marked and points at its durable `seq`; prior checkpoint bodies are copied verbatim by default (redundant outer framing stripped, see `elidePriorCheckpoints` above).
-- **Contract-exact drop-in** — identical seam, events, provenance, pricing (via the singleton `ctx.tokenMeter`), and failure vocabulary as `compaction-basic`, including the shrink guarantee (a checkpoint that would not reduce the surface is rejected).
-- **Optional pruner compatible** — consumes the optional `toolResultPruner` service exactly like basic (it helps the *retained tail*; the compiler collapses the *shadowed* region).
-
-## Measured compression (real sessions, no drops)
-
-Rates measured on real session logs (this project's own development sessions), compiled **without dropping a single entry** — every row survives, only per-entry truncation and one-line tool rows apply. Percentages are of the original token count.
+Measured on real development session logs from this project, compiled **without dropping a single entry** — only per-entry truncation and one-line tool rows apply. Percentages are retained tokens relative to the raw count:
 
 | Load | Raw tokens | Compiled | Retained | Compressed |
 |---|---|---|---|---|
 | Tool-dense session, full (3,181 nodes: 1,438 tool calls + 1,540 results) | 2,523,012 | 226,205 | **9.0%** | 91.0% |
 | Another session, full (864 nodes) | 685,088 | 62,705 | **9.2%** | 90.8% |
 | Same tool-dense session, recent 800 messages | 625,927 | 45,031 | **7.2%** | 92.8% |
-| Pure text only (same session minus all tool rows) | 160,963 | 109,945 | **68.3%** | 31.7% |
+| Pure text only (same session minus tool rows) | 160,963 | 109,945 | **68.3%** | 31.7% |
 
-Where the ratio comes from (no drops):
+Savings come mainly from tool results taking no entry slots, one-line tool calls, and omitted reasoning; pure conversation text retained 68.3%.
 
-- **Tool results cost nothing** — results never produce entries; the `-> result N` pointer keeps each one one `recall` away. That is the biggest win.
-- **Tool calls are one line** — each call collapses to a single row (≤ 128 tokens; ~100 on average).
-- **Reasoning text is not retained** — reasoning deltas are elided entirely (marked, never silent).
-- **Conversation text is nearly lossless** — the pure-text control retained 68.3%; the ~1.5x on text is mostly JSON wrapper stripping plus truncation of only the longest blocks.
+## When to pick vcc vs. stock compaction
 
-Budget scan (same 2.5M-token tool-dense session): with the 64K default cap, the compiled view lands at ~56K tokens (2.2% of the raw size). Dropping starts only as the cap shrinks below the no-drop threshold of ~226K tokens — a lower cap costs a cliff, not a slope:
+**Choose vcc for**: zero model overhead (no summary tokens, no inference queue), millisecond compactions, byte-exact facts/paths/identifiers/error lines, deterministic output for identical input, and behavior you can predict.
 
-| Cap | Compiled | Retained | Entries | Dropped |
-|---|---|---|---|---|
-| 8,192 | 8,243 | 0.33% | 111 | 2,090 |
-| 32,768 | 22,263 | 0.88% | 232 | 1,969 |
-| 65,536 (deployment default) | 55,737 | 2.2% | 325 | 1,876 |
-| 65,536 | 55,737 | 2.2% | 325 | 1,876 |
-| 131,072 | 131,047 | 5.2% | 1,142 | 1,058 |
-| 226,205 (no-drop threshold) | 226,205 | 9.0% | 2,199 | 0 |
-
-## Installation
-
-All three methods below install the package (published to npm as `dsh-compaction-vcc`) with the harness's own plugin manager (which runs pnpm inside the profile directory, making the package resolvable to both the host composition and every agent preset):
-
-```bash
-dsh plugin --profile web add <spec>
-```
-
-`dsh-command-compact` (`/compact`) is backend-independent, so it keeps working unchanged in every method.
-
-### ⚠️ Read this first: the wrong install fails silently
-
-**If the host mounts any agent preset (`standard` / `ptc` / `minimal` / `cordis`),
-a plain `dsh plugin add dsh-compaction-vcc` is NOT enough.**
-
-Each preset is mounted in its own `isolate` realm, so the `compaction-basic` row
-inside a preset instantiates **its own** engine in that realm. The engine row this
-package inserts lives on the host plane and **cannot reach into a preset realm** —
-upstream `leakedServices` requires compaction services to stay inside the isolate
-realm and throws if one leaks out.
-
-The result is a silent half-install:
-
-| | State |
-|---|---|
-| `recall` / `search` tools | ✅ work (tool registration is global) |
-| `/recall` command | ✅ works |
-| **actual compaction** | ❌ **still the official basic (model call, summary)** |
-
-**There is exactly one way to tell** — the `provider` field on `compaction/summary`:
-
-```bash
-zstd -dc <session>.jsonl.zstd | python3 -c "
-import json,sys
-for line in sys.stdin:
-    line=line.strip()
-    if not line: continue
-    o=json.loads(line)
-    if o.get('type')=='compaction/summary':
-        d=o['data']
-        print(o['seq'], d.get('provider'), d.get('model'), 'llm=',d.get('llmStreamCall'))
-"
-```
-
-- `provider = dsh-compaction-vcc` / `model = vcc-compiler` → ✅ correct
-- `provider` is a chat model (e.g. `zlwb-pool-vision`), `llmStreamCall: true` → ❌ **still basic**
-
-**Since 0.3.0 the engine runs this check itself after mount and logs an explicit
-`warn` when a preset kept the summarizer**, instead of leaving you to guess. The
-switch is `warnOnPresetTakeover` (default `true`).
-
-On a host that mounts presets use **Method 1** (recommended), or Method 2 / 3
-(which edit presets). A host without presets can install directly.
-
-> Not sure whether you mount presets? Check whether the profile's
-> `dsh.profile.bundles` includes `@deepseek-ai/dsh-web-app` (it inserts
-> `agent-preset-registry` with `config.default: standard`), or run
-> `dsh --profile <name> --dump-config | grep -c "preset-"`.
-
-### ⚠️ The second silent failure: two copies, one new and one old
-
-**You only hit this after switching install methods, or after trying several on
-one machine — but it is harder to diagnose than the one above.**
-
-The two install methods use **two different package names**:
-
-| Method | Package name (directory under `node_modules/`) |
-|---|---|
-| bundle install (`dsh plugin add dsh-compaction-vcc`) | `dsh-compaction-vcc` |
-| alias install (`add "@deepseek-ai/dsh-compaction-basic@npm:dsh-compaction-vcc"`) | `@deepseek-ai/dsh-compaction-basic` |
-
-**The key point: both names can genuinely be in use, and they are not the same thing.**
-
-- **The alias** (`@deepseek-ai/dsh-compaction-basic`) — every bundled preset
-  (`preset-standard` and friends) declares a row
-  `{ id: compaction-basic, name: "@deepseek-ai/dsh-compaction-basic" }` inside its
-  own `isolate` realm. **Presets only know that name.** The alias install is how
-  this package replaces the official summarizer for them.
-- **The real name** (`dsh-compaction-vcc`) — used by the host-plane
-  `- id: compaction-vcc` row, and by the `recall` / `search` tools.
-
-⇒ **The alias is not a leftover. Deleting it makes every preset fall back to the
-official LLM summarizer** — while `recall` / `search` keep working, so **nothing
-looks wrong**.
-
-**An upgrade overwrites only the name it targets**, leaving one new and one old:
-
-```
-node_modules/dsh-compaction-vcc/                 ← updated on every upgrade
-node_modules/@deepseek-ai/dsh-compaction-basic/  ← frozen at the first install
-```
-
-**Measured 2026-11-07 (1): two copies at different versions.** One machine had
-`dsh-compaction-vcc/` at 0.7.0 while `@deepseek-ai/dsh-compaction-basic/` still
-held **0.4.0**, installed at 19:59 the same evening. The host loaded 0.4.0; the
-checkpoint matched a 0.4.0 offline compile exactly (129 entries) where 0.7.0
-should have produced 185. Every static check during the investigation was green
-(version string, entry point, the `role === "tool"` branch all present) — only
-the actual output disagreed.
-
-**Measured 2026-11-07 (2): overcorrecting by deleting the alias.**
-On the same machine, after "fixing" case (1) by removing the alias, the next
-compaction's `compaction/summary` event reported `provider` as **a chat model**
-(`zlwb-pool-vision` / `deepseek-v4.1-flash`) instead of `dsh-compaction-vcc`, and
-the checkpoint body collapsed from ~80,000 characters of carried-over original
-text to a 5,000-character LLM summary — **83k tokens of conversation summarized
-into a few paragraphs**. That is the mechanism above: no alias, no takeover.
-
-**⇒ The fix is not to delete the alias. It is to bring BOTH copies to the same version.**
-
-### ⚠️ 0.3.0: the alias no longer reaches the presets
-
-**Everything above describes 0.2.x. On DSH 0.3.0-rc.1 the alias install alone
-stops working, and the recall tools keep working while compaction silently
-returns to the model summarizer — the same silent half-install, new cause.**
-
-Measured 2026-12-13 on 0.3.0-rc.1:
-
-| What changed | Consequence |
-|---|---|
-| 0.3.0 moved the compaction engine **inside** each agent preset (`presets/*.patch.yml` in `dsh-web-app`) | `disabled: true` on the host-plane `compaction-basic` row no longer reaches it; disabling that row is a no-op |
-| A preset row resolves `name` against the **declaring plugin's `baseUrl`** — the host installation inside `app.asar` — not against the profile | `profile/node_modules/@deepseek-ai/dsh-compaction-basic` no longer shadows the shipped summarizer |
-
-The engine's own `preset takeover` check reports this (see `warnOnPresetTakeover`):
-it names every preset that kept the summarizer.
-
-**The 0.3.0 install: override the preset row and give it an absolute path.**
-The loader converts a Windows drive-letter `name` into a `file:` URL
-(`cordis-plugin-loader`), so a preset row can load this package straight from the
-profile while its host imports still resolve through the loader's installation
-layer:
-
-```yaml
-# cordis.patch.yml — one entry per preset that must use this engine
-- id: preset-ptc
-  name: '@deepseek-ai/dsh-agent-preset'
-  config:
-    id: ptc
-    order: 3
-    plugins:
-      # … the preset's full child list, unchanged …
-      - id: compaction
-        name: cordis:group
-        group: true
-        isolate:
-          compaction: true
-          toolResultPruner: true
-        config:
-          - id: compaction-basic
-            name: 'C:\Users\<you>\.dsh\profiles\<profile>\node_modules\@deepseek-ai\dsh-compaction-basic\src\index.js'
-          - id: command-compact
-            name: '@deepseek-ai/dsh-command-compact'
-          - id: tool-recall
-            name: 'C:\Users\<you>\.dsh\profiles\<profile>\node_modules\@deepseek-ai\dsh-compaction-basic\src\tool.js'
-          - id: command-recall
-            name: 'C:\Users\<you>\.dsh\profiles\<profile>\node_modules\@deepseek-ai\dsh-compaction-basic\src\command.js'
-          - id: tool-result-pruner
-            name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
-```
-
-Two things a preset override needs that the alias method did not:
-
-- **The whole child list.** A profile patch keyed by the preset row's `id`
-  replaces `config.plugins` completely; it does not merge. Copy the shipped list
-  from the preset's `patch.yml` and change only the compaction rows.
-- **`isolate` copied verbatim.** Dropping `compaction: true` leaks the service
-  out of the preset realm and the mount fails.
-
-Verify the same way as above — `provider` on `compaction/summary` must read
-`dsh-compaction-vcc` with no `llmStreamCall`.
-
-#### How to check
-
-**Step 1: how many copies, and at what versions.**
-
-```bash
-find ~/.dsh/profiles/<profile>/node_modules -maxdepth 3 \
-  -path "*compaction*" -name package.json 2>/dev/null \
-  | while read f; do
-      python3 -c "import json;d=json.load(open('$f'));print('$(dirname $f)', '→', d['name'], d['version'])"
-    done
-```
-
-Two lines at the same version = healthy. Two lines at different versions = one is
-stale (**update it, do not delete it**). One line = check whether you have presets
-mounted (see the next section).
-
-**Step 2: who do the presets actually resolve to?**
-
-```bash
-cd ~/.dsh/profiles/<profile> && node -e '
-const {createRequire}=require("module");
-const r=createRequire("file://" + process.cwd() + "/");
-try{
-  const m=r("@deepseek-ai/dsh-compaction-basic/package.json");
-  console.log("alias resolves to:", m.name, m.version);
-  console.log(m.name==="dsh-compaction-vcc" ? "OK - presets will use this engine" : "BROKEN - presets will use the official summarizer");
-}catch(e){ console.log("BROKEN - alias does not resolve; every preset falls back to the official summarizer"); }
-'
-```
-
-**Step 3 (the strongest signal): the `provider` of the next compaction.**
-
-```bash
-zstd -dc ~/.dsh/sessions/<workspace>/session-<id>/session.v4.jsonl.zstd 2>/dev/null \
-  | python3 -c '
-import sys,json
-for line in sys.stdin:
-    try: o=json.loads(line)
-    except: continue
-    if o.get("type")=="compaction/summary":
-        d=o["data"]
-        kind="LLM summary (BAD)" if "llmStreamCall" in d else "VCC deterministic compile (GOOD)"
-        print(o["seq"], d["provider"], "|", kind)
-'
-```
-
-`provider` must read `dsh-compaction-vcc`. **Any chat model name means the official
-summarizer ran.**
-
-#### How to fix
-
-Bring both copies to the same version. **Do not delete the alias.**
-
-```bash
-TGZ=~/dsh-compaction-vcc/dsh-compaction-vcc-X.Y.Z.tgz
-for D in dsh-compaction-vcc @deepseek-ai/dsh-compaction-basic; do
-  T=~/.dsh/profiles/web/node_modules/$D
-  mkdir -p "$T" && tar xzf "$TGZ" -C "$T" --strip-components=1
-done
-```
-
-Both `file:` dependencies in `package.json` should point at the same tgz:
-
-```json
-"dsh-compaction-vcc": "file:.../dsh-compaction-vcc-X.Y.Z.tgz",
-"@deepseek-ai/dsh-compaction-basic": "file:.../dsh-compaction-vcc-X.Y.Z.tgz"
-```
-
-**Do not add the alias entry to `dsh.profile.bundles`** — it is only a stand-in
-name; listing it makes the host mount it a second time as an independent bundle.
-
-**From 0.7.2 the engine self-checks at startup** and prints a `warn` when another
-copy of the same package is installed at a different version. The self-check reads
-the **`name` field of the package manifest**, not the directory name — a mismatch
-between the two is the normal state of an alias install. (0.7.1 tested the resolved
-path string instead, which reported every healthy alias install as "not taken
-over"; 0.7.2 fixes that.)
-
-> **One-line takeaway**: if this package "does not change" after an upgrade, count
-> the copies under `node_modules`, compare their versions, **and look at the
-> `provider` of the next compaction**. A correct version string with old behavior
-> usually means the other copy was loaded; a `provider` that turned into a chat
-> model means the alias disappeared and the presets fell back to the summarizer.
-
-### Method 1 — Drop-in replace the built-in engine (alias)
-
-> ⚠️ **Host 0.2.x only. From 0.3.0 on this route no longer works — use method 2 / 3.**
-> 0.3.0 moved the compaction engine inside each agent preset's own
-> `presets/*.patch.yml`, and a preset row resolves its `name` against the
-> **declaring plugin's `baseUrl`** (the harness installation), **not** the profile.
-> Together that means a profile-installed alias no longer shadows the bundled
-> summarizer: on 0.3.0 the alias install fails **silently** — nothing errors and
-> compaction still runs on the model summarizer. The `compaction/summary`
-> `provider` check below still applies, but on 0.3.0 do not expect it to turn green.
-
-```bash
-dsh plugin --profile web add "@deepseek-ai/dsh-compaction-basic@npm:dsh-compaction-vcc"
-```
-
-**(The following describes 0.2.x behaviour.)** dsh has no way to choose the compaction engine, and the built-in agent presets (`standard`, `code`, `cordis`) pin the package name `@deepseek-ai/dsh-compaction-basic` in their compositions. To use this engine inside those built-in presets you therefore **masquerade as the built-in plugin**: on 0.2.x, preset rows resolve bare package names from the profile's `node_modules` (which outranks the harness installation), so installing our package under the built-in name makes every built-in preset load this engine automatically — no preset files are touched, and preset upgrades keep working.
-
-The masquerade is safe by construction: this engine is a contract-exact drop-in — the same `ctx.compaction` seam, the **identical inject list** (`llm`, `tokenMeter`, `sessions`), the same event protocol and error vocabulary, and its `Config` accepts every key of basic's configuration surface. Removing the alias dependency restores the real basic.
-
-This install is **not** recognized as a bundle (the harness resolves the name `@deepseek-ai/dsh-compaction-basic` from its own installation, which declares no `dsh.bundle`), so nothing is automatic — add the recall tools and `/recall` command to the profile's `cordis.patch.yml` yourself (new rows ride an `insert` list; the file hot-reloads, no restart needed). Row names must use the **alias package name**, the only one resolvable in this install; the engine row is optional, needed only as a host fallback for presets without compaction (e.g. `minimal`):
-
-```yaml
-- id: compaction-basic
-  disabled: true                     # host-level swap (optional fallback)
-- insert:
-    - id: compaction-instant
-      name: '@deepseek-ai/dsh-compaction-basic'   # host fallback for presets without compaction
-    - id: tool-recall
-      name: '@deepseek-ai/dsh-compaction-basic/tool'
-    - id: command-recall
-      name: '@deepseek-ai/dsh-compaction-basic/command'
-```
-
-### Method 2 — Direct install + AI-authored preset copy (dsh authoring mode)
-
-```bash
-dsh plugin --profile web add dsh-compaction-vcc
-```
-
-Then open a session with the preset-authoring preset (the shipped `cordis` preset, "creation mode") and ask the AI to:
-
-> Copy the `standard` preset and swap its compaction engine row to `dsh-compaction-vcc`.
-
-The AI uses `agentPresets.copy('standard', '<id>')` to create a locally authored preset, swaps the compaction row's `name` in the copy, mount-validates it with `standingKeyFor('<id>')`, and can set it as the default by patching the `agent-presets` row (`config.default: <id>`). The new preset appears in the UI picker; the built-in presets stay untouched.
-
-The package declares `dsh.bundle`, so the direct install registers itself as a **profile layer automatically**: the built-in summarizer row is disabled and the instant engine + recall tools are inserted host-side (see `cordis.patch.yml` in the package). No manual patch rows needed for the host; only the preset copy above.
-
-### Method 3 — Direct install + manual preset configuration
-
-```bash
-dsh plugin --profile web add dsh-compaction-vcc
-mkdir -p "$DSH_HOME/.agent-presets/<id>"
-# copy composition + metadata from the built-in preset you want as a base
-# (the preset roster lists every preset's real path):
-cp <built-in-preset>/agent.cordis.yml "$DSH_HOME/.agent-presets/<id>/agent.cordis.yml"
-# write preset.yml beside it with name + description
-```
-
-Then hand-edit the copy's compaction group — one row name change, inside the same isolate realm:
-
-```yaml
-- id: compaction
-  name: cordis:group
-  group: true
-  isolate:
-    compaction: true
-    toolResultPruner: true      # the pruner must share this realm
-  config:
-    - id: compaction-instant
-      name: dsh-compaction-vcc   # was '@deepseek-ai/dsh-compaction-basic'
-    - id: command-compact
-      name: '@deepseek-ai/dsh-command-compact'
-    # ... keep the pruner row
-```
-
-Rules: never edit the shipped preset install; keep the isolate realm; a successful `standingKeyFor` mount (or simply starting a session on the preset) is the real validation — the roster's `broken` flag only catches parse errors.
-
-No host-level rows are needed for Methods 2 and 3: the `dsh.bundle` mentioned above registers everything automatically.
-
-| Method | Engine in built-in presets | Touches preset files | Extra preset in picker | Setup effort |
-|---|---|---|---|---|
-| **1. Alias replace** | ✅ automatic (standard/code/cordis) | no | no | one command + patch rows |
-| **2. AI-authored copy** | only the new preset | the copy | yes | one prompt |
-| **3. Manual preset** | only the new preset | the copy | yes | manual edit |
-
-> Only one `ctx.compaction` implementation may be mounted per context (the seam documents "load one implementation per context"); preset mounts keep their own isolate realm, so host and preset instances never collide.
+**The trade-off**: for prose-heavy narrative chat, verbatim truncation is less dense than a model summary — vcc cuts long sentences rather than merging them into a few takeaways. It compensates with a verbatim recent tail and on-demand retrieval through `(seq N)` pointers, at the cost of occasional extra tool calls.
 
 ## Development
 
 ```bash
-npm test        # node --test (compiler units, config validation, session integration, engine)
-npm run check   # node --check over all sources
+npm test        # node --test (compiler, search/paging, recall, preset takeover and integration tests)
+npm run check   # syntax check over entry files in src/
 ```
-
-The package is dependency-light: `@deepseek-ai/schemastery` for the Config schema; everything else is a peer (the harness provides it). `src/compiler.js` is deliberately dependency-free so it is unit-testable without a running harness.
-
-## Differences from compaction-basic
-
-- No summarizer call → compaction latency goes from seconds to milliseconds; no summarizer token spend.
-- No rephrasing → facts, file paths, commands, and identifiers survive byte-exact; the model continues on its own words.
-- Deterministic → the same region always compiles to the same checkpoint.
-- Prior checkpoints are copied verbatim instead of being re-summarized (cheap and lossless).
-- Manual `/compact` and automatic pressure compaction both keep a verbatim recent tail capped by `retainTokens` (whole turns first; a latest turn larger than the ceiling keeps only its fitting suffix) instead of compiling the whole history, so the active conversation is never compacted away; the compiled checkpoint only covers the older span.
-- The `compaction/summary` event carries the **compiled entries themselves** — the UI's expandable checkpoint row shows exactly the body the model sees, wrapped in an **adaptive Markdown code fence** (the fence grows longer than any ``` inside, so messages containing markdown render as one tidy code block), and the checkpoint heads with a short RECALL guide telling the model how to recover elided content via `recall` / `search`.
-- Trade-off: the checkpoint can be less *dense* than an LLM summary for prose-heavy history (facts are truncated, not merged). The verbatim tail (`retainTurns`/`retainTokens`) is where active work lives, and everything else stays recoverable through `(seq N)` pointers + recall.
 
 ## License
 

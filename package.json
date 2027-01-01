@@ -1,7 +1,7 @@
 {
   "name": "dsh-compaction-vcc",
   "version": "2.3.0",
-  "description": "LLM-free deterministic context compaction for DeepSeek Harness. A drop-in replacement for @deepseek-ai/dsh-compaction-basic that moves original tokens instead of summarizing them; anything cut stays recoverable verbatim through (seq N) pointers and recall.",
+  "description": "LLM-free deterministic context compaction for DeepSeek Harness. Replaces @deepseek-ai/dsh-compaction-basic with verbatim compilation and (seq N) recall; automatic preset takeover with zero preset YAML edits.",
   "type": "module",
   "main": "src/index.js",
   "types": "types/index.d.ts",
