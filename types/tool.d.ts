@@ -33,7 +33,10 @@ export declare function apply(ctx: Context, config?: ToolRecallConfig): void;
  */
 export declare function defineRecallTool(config: Required<ToolRecallConfig>): ToolDefinition;
 /**
- * The grep `search` tool definition (for tests and introspection).
+ * The grep `search` tool definition (for tests and introspection), with optional
+ * `afterSeq` and `throughSeq` cursor parameters for fixed-window paging. Unpaged
+ * results keep their legacy 6 fields; paged results also carry `throughSeq` and
+ * (when more pages remain) `nextAfterSeq`.
  *
  * Declares `host: "independent"` for the same reason as {@link defineRecallTool}.
  */

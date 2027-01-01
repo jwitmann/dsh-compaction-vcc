@@ -38,7 +38,7 @@
 import { HarnessError } from "@deepseek-ai/dsh-llm";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { DEFAULT_MAX_RECALL_TOKENS, recallSession, resolveRecallReference, validateRecallSeekOptions } from "./recall.js";
-import { DEFAULT_MAX_SEARCH_HITS, InvalidSearchPatternError, searchSession } from "./search.js";
+import { DEFAULT_MAX_SEARCH_HITS, InvalidSearchCursorError, InvalidSearchPatternError, searchSession } from "./search.js";
 
 export const name = "tool-recall";
 export const inject = ["tools"];
@@ -54,7 +54,7 @@ export function resolveConfig(config = {}) {
 
 const RECALL_DESCRIPTION = "Restore the exact original content of earlier events in THIS conversation by a typed reference. type=\"seq\" with a seq selection id (\"3-7,15\", \"seq 12\", \"seqs 3-7\" — the checkpoint marker forms) restores those events; type=\"result\" with the \"result N\" pointer from a tool-call one-liner (\"result 3\" or \"3\") restores that tool result; type=\"checkpoint\" with an ordinal (\"1\" = oldest, as in a \"[checkpoint N]\" elision line) or a \"seq N\" pointer restores that checkpoint. Default calls return content verbatim up to maxRecallTokens (head-only truncation when budget-limited). For content deeper than one recall budget on a single event — e.g. a match found inside a huge line — pass optional query (literal non-regex substring, 1-500 chars) and/or offset (non-negative char offset into the projected message text) to get a bounded window plus a [window: ... next offset=B] receipt; pass next offset to page sequentially. The durable log is append-only, so recalled content is always original tokens. To find events by keyword or regex instead, use the search tool.";
 
-const SEARCH_DESCRIPTION = "Search THIS conversation's durable event log by keyword or regular expression (case-insensitive, Unicode-aware). Every event ever recorded is searchable, including content elided or truncated by compaction checkpoints — the log is append-only and untouched. Returns the matching events with their (seq N) seq numbers and matching lines; single lines over 800 chars render a compact window around the match labelled [chars A-B of L] (offsets into the sanitized line). If a hit is windowed or cut by budget, call recall with type:\"seq\", id set to the seq number, and optional query (literal text) or offset to seek/page the retained text. Escape regex special characters (e.g. use \\\\( for a literal parenthesis).";
+const SEARCH_DESCRIPTION = "Search THIS conversation's durable event log by keyword or regular expression (case-insensitive, Unicode-aware). Every event ever recorded is searchable, including content elided or truncated by compaction checkpoints — the log is append-only and untouched. Returns the matching events with their (seq N) seq numbers and matching lines; single lines over 800 chars render a compact window around the match labelled [chars A-B of L] (offsets into the sanitized line). Optional cursor paging: pass afterSeq (integer >=0, 0 to start) to page matches in ascending seq order inside a fixed window (seq <= throughSeq; omit throughSeq on first paged call to use current log end, then pass the same throughSeq back so new log appends cannot extend the walk). While the final [search page ...] receipt shows next afterSeq=N, call again with that afterSeq and throughSeq; stop when the final receipt says no next afterSeq. Narrow the pattern when a specific substring is known. If a hit is windowed or cut by budget, call recall with type:\"seq\", id set to the seq number, and optional query (literal text) or offset to seek/page the retained text. Escape regex special characters (e.g. use \\\\( for a literal parenthesis).";
 
 const RECALL_OUTPUT = {
   schema: {
@@ -82,7 +82,9 @@ const SEARCH_OUTPUT = {
       totalMatches: { type: "integer", required: true },
       omitted: { type: "integer", required: true },
       truncated: { type: "boolean", required: true },
-      tokens: { type: "integer", required: true }
+      tokens: { type: "integer", required: true },
+      throughSeq: { type: "integer" },
+      nextAfterSeq: { type: "integer" }
     }
   },
   render: (_args, value) => [{ type: "text", text: value.text }]
@@ -174,6 +176,14 @@ export function defineSearchTool(resolved) {
         type: "string",
         required: true,
         description: "Keyword or regular expression to search for (case-insensitive). Escape regex special characters."
+      },
+      afterSeq: {
+        type: "integer",
+        description: "Optional non-negative integer exclusive seq lower bound. Pass 0 to start paged search. Omit for unpaged search."
+      },
+      throughSeq: {
+        type: "integer",
+        description: "Optional non-negative integer inclusive seq upper bound for paged windows (seq <= throughSeq). Omit on first paged call to use current log end."
       }
     },
     output: SEARCH_OUTPUT,
@@ -182,12 +192,20 @@ export function defineSearchTool(resolved) {
       if (agent === undefined) throw new HarnessError("search requires a calling agent with a session", "RECALL_AGENT_REQUIRED");
       let result;
       try {
-        result = searchSession(agent.session, args.pattern, resolved);
+        result = searchSession(
+          agent.session,
+          args.pattern,
+          resolved,
+          (Object.hasOwn(args, "afterSeq") && args.afterSeq !== undefined) || (Object.hasOwn(args, "throughSeq") && args.throughSeq !== undefined)
+            ? { ...(Object.hasOwn(args, "afterSeq") && args.afterSeq !== undefined ? { afterSeq: args.afterSeq } : {}), ...(Object.hasOwn(args, "throughSeq") && args.throughSeq !== undefined ? { throughSeq: args.throughSeq } : {}) }
+            : undefined
+        );
       } catch (error) {
         if (error instanceof InvalidSearchPatternError) throw new HarnessError(error.message, "SEARCH_INVALID_PATTERN", { cause: error });
+        if (error instanceof InvalidSearchCursorError) throw new HarnessError(error.message, "SEARCH_INVALID_CURSOR", { cause: error });
         throw error;
       }
-      return {
+      const base = {
         text: result.text,
         pattern: result.pattern,
         totalMatches: result.totalMatches,
@@ -195,13 +213,21 @@ export function defineSearchTool(resolved) {
         truncated: result.truncated,
         tokens: result.tokens
       };
+      return result.throughSeq !== undefined
+        ? { ...base, throughSeq: result.throughSeq, ...(result.nextAfterSeq !== undefined ? { nextAfterSeq: result.nextAfterSeq } : {}) }
+        : base;
     },
-    presentCall: (args) => ({
-      card: "generic",
-      title: "Search history",
-      kind: "read",
-      rawInput: args.pattern
-    })
+    presentCall: (args) => {
+      const cursorParts = [];
+      if (args.afterSeq !== undefined) cursorParts.push(`afterSeq ${args.afterSeq}`);
+      if (args.throughSeq !== undefined) cursorParts.push(`throughSeq ${args.throughSeq}`);
+      return {
+        card: "generic",
+        title: "Search history",
+        kind: "read",
+        rawInput: cursorParts.length > 0 ? `${args.pattern} (${cursorParts.join(", ")})` : args.pattern
+      };
+    }
   });
 }
 
