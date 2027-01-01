@@ -4,16 +4,13 @@
 
 本项目是 [TsFreddie/dsh-compaction-instant](https://github.com/TsFreddie/dsh-compaction-instant) 的分支（上游已归档）。自 **2.0.0** 起采用分开的混合许可（完整文本见 [LICENSE](./LICENSE)）：上游作品与第三方贡献继续按 **MIT** 授权；本分支新增和修改的部分采用 **MITNA-1.0（MIT + NO ANTHROPIC）**，属于「源码可用」而非 OSI 认可的开源协议。感谢上游作者提出的「对话编译」设计与底层思路（亦受 [lllyasviel/VCC](https://github.com/lllyasviel/VCC) 启发）。
 
-<p align="center"><strong>简体中文</strong> · <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/README.md">English</a></p>
+**简体中文** · [English](https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/README.md)
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/dsh-compaction-vcc"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-compaction-vcc?label=npm" /></a>
-  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/releases"><img alt="GitHub 发布" src="https://img.shields.io/github/v/release/tingfeng-droid/dsh-compaction-vcc" /></a>
-  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/LICENSE"><img alt="许可证" src="https://img.shields.io/badge/License-MIT%20%2B%20MITNA--1.0-red.svg" /></a>
-</p>
+[![npm 版本](https://img.shields.io/npm/v/dsh-compaction-vcc?label=npm)](https://www.npmjs.com/package/dsh-compaction-vcc) [![GitHub 发布](https://img.shields.io/github/v/release/tingfeng-droid/dsh-compaction-vcc)](https://github.com/tingfeng-droid/dsh-compaction-vcc/releases) [![许可证](https://img.shields.io/badge/License-MIT%20%2B%20MITNA--1.0-red.svg)](https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/LICENSE)
 
-<p align="center"><strong>不调模型、不改写原文的 DSH 压缩引擎。</strong></p>
-<p align="center">毫秒级把旧对话整理成原文与页码，装上自动接管内置模式，升级宿主无需重抄配置。</p>
+**不调模型、不改写原文的 DSH 压缩引擎。**
+
+毫秒级把旧对话整理成原文与页码，装上自动接管内置模式，升级宿主无需重抄配置。
 
 ## 核心卖点
 
@@ -45,9 +42,11 @@ vcc 把「总结」换成「整理」：
 支持 DSH `>=0.2.2-rc.1 <0.5.0-0`（含 0.3.x、0.4.x 预发布版本）。标准模式、PTC 等内置模式（凡是用官方压缩引擎的模式）均支持自动接管。
 
 1. **安装插件**：在 DSH 的 **插件 → 添加插件** 中输入 `dsh-compaction-vcc` 安装并启用；或在对应 profile 下执行：
+
    ```bash
    dsh plugin --profile web add dsh-compaction-vcc
    ```
+
    桌面端把 `web` 换成你的 profile 名（例如 `desktop`）。
 2. **正常重启一次 DSH**，让插件加载完成。
 3. **验证一下**：随便聊几句后发一次 `/compact`，应该在**一秒内**完成、没有模型写摘要的等待过程。模型想找早先被收起来的原文时，会自己调用 `search` 和 `recall`（你也可以手动发 `/recall 关键词`）。
@@ -131,6 +130,7 @@ vcc 随包附带三个入口，专门负责**当前这一个会话**内的回读
 
 1. **引擎内置默认值（兜底）**：比如 `thresholdRatio` 内置默认是 `0.5`（完整默认见下方表格）。
 2. **接管行 `config.engineConfig`（覆盖内置默认值，推荐给预设实例统一调参的地方）**：预设里被换上的 vcc 行默认拿到的是空配置 `{}`。如果你想让它带上自定义参数（比如 `thresholdRatio: 0.7`），写在 profile `cordis.patch.yml` 里**接管行**的 `config.engineConfig` 下：
+
    ```yaml
    - id: compaction-vcc-preset-takeover
      name: dsh-compaction-vcc/preset-takeover
@@ -140,6 +140,7 @@ vcc 随包附带三个入口，专门负责**当前这一个会话**内的回读
          checkpointCap: 393216
          retainTokens: 20480
    ```
+
    注意 `config` 在补丁里是整块替换的，改的时候把 `engineConfig` 里想保留的键一起写全。
 3. **`settings.yaml` 的 `compaction-vcc` 命名空间（对 5 个常用字段覆盖优先级最高）**：在支持 `settings.register()` 的宿主（0.3+ 标准桌面/web profile）上，引擎会读取用户设置命名空间 `compaction-vcc`。它只包含 `auto`、`thresholdRatio`、`retainTurns`、`retainTokens`、`checkpointCap` 这 5 个字段；如果你在 `settings.yaml` 里写过这几个键，**它们的值会盖过 `engineConfig` 里的同名项**。其余参数仍读 `engineConfig`。本插件**没有图形设置卡片**，不要指望设置界面有开关按钮。
 
@@ -179,14 +180,11 @@ vcc 随包附带三个入口，专门负责**当前这一个会话**内的回读
 
 > **配置空数组的小坑**：宿主对插件配置的 schema 规范化可能会给没填的数组键补空数组 `[]`。vcc 把空数组当作「未设置」并回退到内置默认——所以**不要用 `toolArgTools: []` 来试图关掉参数显示**，空数组代表使用默认白名单。
 
-<details>
-<summary><strong>技术细节：容量裁剪顺序、分词与宿主机制</strong></summary>
+### 技术细节：容量裁剪顺序、分词与宿主机制
 
 - **两道保险与省略顺序**：单条预算按 token 数和「预算 × 4」字符数双重限制，防止超长连续字符串绕开预算。工具调用永远只占一行、不缩放；整份检查点超 `checkpointCap` 时，先删最旧的工具行（标为 `[N tool/result entries elided: seqs a-b]`），再删其余最旧条目（`[N earlier entries elided: seqs a-b]`），对话比工具行更不容易被挤掉。省略区间取被丢弃条目的最小–最大序号。
 - **token 估算**：编译器使用字符类别估算——连续英文字母或连续数字算 1 个 token，标点按个算、空格不计、其他字符按 1 个算（中文每字 1 个 token，emoji 按 2 个 UTF-16 单元）。截断全部落在字符边界上，不会把 emoji 从中间切开。宿主用来判断「压缩后有没有变小」和 `/compact` 报告用的是另一套字符估算，两者独立并存。
 - **自动接管实现原理**：bundle 的 `cordis.patch.yml` 除了禁用宿主层 `compaction-basic`、插入宿主层引擎、`tool-recall`、`command-recall`，还会插入一行 `compaction-vcc-preset-takeover`（`src/preset-takeover.js`，公开导出名 `dsh-compaction-vcc/preset-takeover`）。它注入 `agentPresets`，在插件加载时包装 `agentPresets.register`：每个预设声明交给注册表前，原地遍历插件树，把名字为 `@deepseek-ai/dsh-compaction-basic`（或子路径）、且 `disabled !== true` 的行原地改为 `dsh-compaction-vcc` 并设置 `config = engineConfig ?? {}`；行 `id`、分组、隔离域与其他兄弟行全部不动。整个过程幂等，不写文件；包装函数内部任何异常都被捕获并最多告警一次，原始 `register` 照常执行。卸载该插件时会还原 `register` 原方法（但已登记的预设修订需重启 DSH 才会按官方清单重新构建）。
-
-</details>
 
 ## 实测压缩率（真实会话）
 

@@ -4,16 +4,13 @@
 
 This project is a fork of [TsFreddie/dsh-compaction-instant](https://github.com/TsFreddie/dsh-compaction-instant) (archived upstream). Since **2.0.0** it carries a split license (full text in [LICENSE](./LICENSE)): upstream work and third-party contributions stay under **MIT**; additions and modifications made in this fork are licensed under **MITNA-1.0 (MIT + NO ANTHROPIC)**, which is source-available and not OSI-approved open source. Credit to the upstream author for the conversation-compiler design, inspired by [lllyasviel/VCC](https://github.com/lllyasviel/VCC).
 
-<p align="center"><a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/README.zh-CN.md">简体中文</a> · <strong>English</strong></p>
+[简体中文](https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/README.zh-CN.md) · **English**
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/dsh-compaction-vcc"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-compaction-vcc?label=npm" /></a>
-  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/tingfeng-droid/dsh-compaction-vcc" /></a>
-  <a href="https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT%20%2B%20MITNA--1.0-red.svg" /></a>
-</p>
+[![npm version](https://img.shields.io/npm/v/dsh-compaction-vcc?label=npm)](https://www.npmjs.com/package/dsh-compaction-vcc) [![GitHub release](https://img.shields.io/github/v/release/tingfeng-droid/dsh-compaction-vcc)](https://github.com/tingfeng-droid/dsh-compaction-vcc/releases) [![License](https://img.shields.io/badge/License-MIT%20%2B%20MITNA--1.0-red.svg)](https://github.com/tingfeng-droid/dsh-compaction-vcc/blob/main/LICENSE)
 
-<p align="center"><strong>LLM-free, verbatim-preserving compaction for DeepSeek Harness.</strong></p>
-<p align="center">Compile old turns into exact text and pointers in milliseconds. Takes over built-in modes automatically — no preset lists to copy on DSH upgrades.</p>
+**LLM-free, verbatim-preserving compaction for DeepSeek Harness.**
+
+Compile old turns into exact text and pointers in milliseconds. Takes over built-in modes automatically — no preset lists to copy on DSH upgrades.
 
 ## Highlights at a glance
 
@@ -45,9 +42,11 @@ vcc replaces summarizing with compiling:
 Supports DSH `>=0.2.2-rc.1 <0.5.0-0` (including 0.3.x and 0.4.x prereleases). Automatic takeover applies to built-in modes that mount the stock compaction engine (such as Standard and PTC).
 
 1. **Install the plugin**: in DSH go to **Plugins → Add plugin**, enter `dsh-compaction-vcc`, and install and enable it. Or run:
+
    ```bash
    dsh plugin --profile web add dsh-compaction-vcc
    ```
+
    Replace `web` with your profile name (for Desktop, typically `desktop`).
 2. **Restart DSH normally once** so the plugin loads.
 3. **Check it**: send a few messages and run `/compact`. It should finish in **well under a second**, with no model writing a summary, and produce original text with `(seq N)` pointers. To pull back elided originals, the model can call `search` and `recall` itself — or you can type `/recall <keyword>`.
@@ -131,6 +130,7 @@ When takeover is active, engine options come from the three layers below (listed
 
 1. **Built-in engine defaults (fallback)**: `thresholdRatio` defaults to `0.5`, `auto` defaults to on, etc. — see the table below.
 2. **Takeover row `config.engineConfig` (overrides built-in defaults — recommended place for preset-wide tuning)**. A swapped preset row starts with `{}` (engine defaults). To give it custom defaults — for example `thresholdRatio: 0.7` — write them under **`engineConfig`** on the **takeover row** in your profile's `cordis.patch.yml`:
+
    ```yaml
    - id: compaction-vcc-preset-takeover
      name: dsh-compaction-vcc/preset-takeover
@@ -140,6 +140,7 @@ When takeover is active, engine options come from the three layers below (listed
          checkpointCap: 393216
          retainTokens: 20480
    ```
+
    Remember that `config` in a patch row is replaced as a whole, so restate every `engineConfig` key you want to keep.
 3. **The `compaction-vcc` settings namespace in `settings.yaml` (highest precedence for its 5 fields)**. On hosts exposing `settings.register()` (standard 0.3+ web/desktop profiles), the engine reads the `compaction-vcc` settings namespace. It exposes only `auto`, `thresholdRatio`, `retainTurns`, `retainTokens`, and `checkpointCap`. Values written there **override the same keys from `engineConfig`**; all other options still come from `engineConfig`. There is **no graphical settings card** for this namespace — edit `settings.yaml` or use the settings API.
 
@@ -179,14 +180,11 @@ The `recall` tool (`tool-recall` row), `search` tool, and `/recall` command (`co
 
 > **Empty-array gotcha:** host schema normalization may fill absent array options with `[]`. vcc treats an empty array as *unset* and falls back to built-in defaults — so do **not** write `toolArgTools: []` expecting to disable argument display; empty means the default whitelist.
 
-<details>
-<summary><strong>Technical details: elision order, tokenizer, and how takeover works</strong></summary>
+### Technical details: elision order, tokenizer, and how takeover works
 
 - **Budgets and elision order**: per-entry budgets apply both by token estimate and by a `budget × 4` character ceiling, so unbroken base64 or minified strings cannot bypass them. Tool calls stay one line and are never rescaled. If a checkpoint still exceeds `checkpointCap`, the oldest **tool rows** are elided first (`[N tool/result entries elided: seqs a-b]`), then the oldest remaining entries (`[N earlier entries elided: seqs a-b]`). Elision ranges report the min–max seq across dropped entries.
 - **Tokenizer**: a character-class heuristic — runs of ASCII letters or digits count as 1 token each, punctuation per character, whitespace free, and other code points 1 each (1 per CJK character, 2 for an emoji). Every cut lands on code-point boundaries, never splitting surrogate pairs. DSH's own token meter (used for the shrink check and `/compact` stats) uses a separate character estimator; the two intentionally coexist.
 - **How automatic takeover works**: the bundle's `cordis.patch.yml` disables the host-plane `compaction-basic` row, inserts the host-plane engine, `tool-recall`, and `command-recall`, and inserts one `compaction-vcc-preset-takeover` row (`src/preset-takeover.js`, exported as `dsh-compaction-vcc/preset-takeover`). That row injects `agentPresets` and wraps `agentPresets.register` at plugin load time: before each preset declaration reaches the registry, it walks the plugin tree in place and replaces every enabled row whose `name` is `@deepseek-ai/dsh-compaction-basic` (or a subpath) with `dsh-compaction-vcc` and `config = engineConfig ?? {}`. Row `id`, groups, isolate realms, and sibling rows are untouched. The swap is idempotent and writes no files; any error inside the swap is caught and logged at most once, and the original `register` always runs. Disposing the plugin restores the original `register` method (already-mounted preset revisions are rebuilt on the next DSH restart).
-
-</details>
 
 ## Measured compression (real sessions, no dropped entries)
 
