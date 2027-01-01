@@ -384,6 +384,24 @@ test("compileRegion leaves a [checkpoint N] line when a prior checkpoint is elid
   assert.doesNotMatch(withOrdinals.entries[0].text, /prior checkpoint word/);
 });
 
+test("compileRegion prints a non-inverted min-max seq range when elision crosses an in-place checkpoint", () => {
+  // DSH's surface fold splices a replacement checkpoint at the shadowed span's
+  // position, so after replacing seqs 1..20 with checkpoint seq 100 and keeping
+  // tail 21..99, surface order is [100 (checkpoint), 21, 22, ...] — surface
+  // position order is not seq order across an in-place checkpoint boundary.
+  const nodes = [
+    { seq: 100, message: { role: "user", content: [{ type: "text", text: `<compacted-checkpoint>\nprior checkpoint ${"word ".repeat(100)}\n</compacted-checkpoint>` }], source: { kind: "compact-checkpoint", compactionId: "c1" } } },
+    { seq: 21, message: { role: "user", content: [{ type: "text", text: `retained tail alpha ${"word ".repeat(200)}` }], source: { kind: "user" } } },
+    { seq: 22, message: { role: "assistant", content: [{ type: "text", text: `retained tail beta ${"word ".repeat(200)}` }], source: { provider: "p", model: "m" } } },
+    { seq: 23, message: { role: "user", content: [{ type: "text", text: `recent question ${"tail ".repeat(20)}` }], source: { kind: "user" } } }
+  ];
+  const { entries, stats, capped } = compileRegion(nodes, { ...CONFIG, maxTokens: 110 });
+  assert.equal(capped, true, "cap enforcement ran");
+  assert.ok(stats.elidedRows >= 2, `at least 2 rows elided (${stats.elidedRows})`);
+  const marker = entries.find((entry) => entry.kind === "marker")?.text ?? "";
+  assert.match(marker, /earlier entries elided: seqs 21-100\]/);
+});
+
 test("compileRegion exposes the newest entry head+tail from its filtered source under the cap", () => {
   // Upstream issue #1 shape: five tool pairs followed by a closing message,
   // under a cap that still binds after both elision passes. The elision

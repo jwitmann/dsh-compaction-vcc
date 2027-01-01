@@ -1180,11 +1180,19 @@ function scaleBudgets(budgets, factor) {
   return scaled;
 }
 
-/** Render the provenance range of one dropped-entry list. */
+/**
+ * Render the provenance range of one dropped-entry list as min–max seq. Position
+ * order is not seq order across an in-place replacement checkpoint (which sits
+ * earlier on the surface with a higher seq than the retained tail after it).
+ */
 function seqRangeOf(dropped) {
-  const first = dropped[0].seq;
-  const last = dropped[dropped.length - 1].seq;
-  return first === last ? `seq ${first}` : `seqs ${first}-${last}`;
+  let min = Infinity;
+  let max = -Infinity;
+  for (const entry of dropped) {
+    if (entry.seq < min) min = entry.seq;
+    if (entry.seq > max) max = entry.seq;
+  }
+  return min === max ? `seq ${min}` : `seqs ${min}-${max}`;
 }
 
 /**
