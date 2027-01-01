@@ -20,6 +20,8 @@
 - insert:
     - id: compaction-vcc
       name: dsh-compaction-vcc
+    - id: compaction-vcc-preset-takeover
+      name: dsh-compaction-vcc/preset-takeover
     - id: tool-recall
       name: dsh-compaction-vcc/tool
     - id: command-recall

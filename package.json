@@ -38,6 +38,10 @@
       "types": "./types/preset-check.d.ts",
       "default": "./src/preset-check.js"
     },
+    "./preset-takeover": {
+      "types": "./types/preset-takeover.d.ts",
+      "default": "./src/preset-takeover.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
