@@ -303,7 +303,7 @@ export function recallSession(session, selections, config, windowOptions) {
 /** Longest literal `query` accepted by recall seek mode (UTF-16 code units). */
 export const MAX_RECALL_QUERY_CHARS = 500;
 /** Target character span of one seek-mode window slice. */
-export const SEEK_WINDOW_CHARS = 720;
+export const SEEK_WINDOW_CHARS = 4800;
 /** Characters of context kept before a query match when it sits right after `offset`. */
 const SEEK_CONTEXT_BEFORE = 200;
 /** Token budget headroom reserved per entry for its `[window: ...]` trailer line. */

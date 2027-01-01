@@ -48,9 +48,9 @@ function statusCell(row) {
   return row.split("|")[2].trim();
 }
 
-test("manifest carries the 2.1.0 package identity and ESM entry", () => {
+test("manifest carries the 2.2.0 package identity and ESM entry", () => {
   assert.equal(manifest.name, "dsh-compaction-vcc");
-  assert.equal(manifest.version, "2.1.0");
+  assert.equal(manifest.version, "2.2.0");
   assert.equal(manifest.type, "module");
   assert.equal(manifest.main, "src/index.js");
 });
@@ -122,11 +122,17 @@ for (const readme of READMES) {
     assert.ok(!rows[0].includes("agent/request-error"), "auto row must not name the removed event");
   });
 
-  test(`${readme.file}: 2.1.0 is current and 2.0.1 stays as one superseded row`, () => {
+  test(`${readme.file}: 2.2.0 is current and 2.1.0 stays as one superseded row`, () => {
     const text = read(readme.file);
+    const rows220 = historyRows(text, "2.2.0");
+    assert.equal(rows220.length, 1, "one 2.2.0 history row");
+    assert.equal(statusCell(rows220[0]), readme.current);
+    assert.ok(rows220[0].includes("SEEK_WINDOW_CHARS"), "2.2.0 row should document the widened seek window");
+    assert.ok(rows220[0].includes("afterSeq"), "2.2.0 row should document search cursor paging");
+    assert.ok(rows220[0].includes("seqRangeOf"), "2.2.0 row should document the elided-range fix");
     const rows210 = historyRows(text, "2.1.0");
     assert.equal(rows210.length, 1, "one 2.1.0 history row");
-    assert.equal(statusCell(rows210[0]), readme.current);
+    assert.equal(statusCell(rows210[0]), readme.flag ? "被 2.2.0 取代" : "superseded by 2.2.0");
     assert.ok(rows210[0].includes("elidePriorCheckpoints"), "2.1.0 row should document the new switch");
     assert.ok(rows210[0].includes("外壳") || rows210[0].includes("framing"), "2.1.0 row should document default framing stripping");
     const rows201 = historyRows(text, "2.0.1");
