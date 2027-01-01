@@ -1,0 +1,26 @@
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      opencode-go:
+        apiKeyEnv: OPENCODE_GO_API_KEY
+        baseURL: https://opencode.ai/inference/go/openai/v1
+        models:
+          - id: deepseek-v4.1-flash
+            contextWindow: 1048576
+            maxTokens: 131072
+        retryPolicy:
+          mode: normal
+          maxRetries: 3
+- id: agent-default-model
+  config:
+    provider: opencode-go
+    model: deepseek-v4.1-flash
+- insert:
+    - id: tool-recall-live
+      name: "__TOOL_JS_PATH__"
+      config:
+        maxRecallTokens: 16000
+        maxSearchHits: 50
+- id: session-title-llm
+  disabled: true

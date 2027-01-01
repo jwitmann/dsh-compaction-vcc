@@ -1,0 +1,48 @@
+{
+  "protocolVersion": 1,
+  "frozenDate": "2027-01-01",
+  "feature": "search allOf cross-line literal conjunction",
+  "model": { "provider": "opencode-go", "model": "deepseek-v4.1-flash", "apiKeyEnv": "OPENCODE_GO_API_KEY" },
+  "controlCommit": "6355468f11b6321a9dd2879f771941e26331874b",
+  "treatmentCommit": "19aba17a2f51c302e5f864968294e22772d60f14",
+  "pinnedToolConfig": { "maxRecallTokens": 16000, "maxSearchHits": 50 },
+  "pairs": 4,
+  "pairOrderAndConcurrency": {
+    "concurrencyWithinPair": 2,
+    "pairOrder": [
+      ["treatment", "control"],
+      ["control", "treatment"],
+      ["treatment", "control"],
+      ["control", "treatment"]
+    ],
+    "spawnStaggerMs": 5000,
+    "note": "Pairs execute sequentially 0..3; within each pair the two arms run concurrently in isolated per-trial DSH_HOME directories, spawned in the frozen pairOrder sequence with spawnStaggerMs delay."
+  },
+  "promptPolicy": "Identical quiz prompt in both arms (buildQuizPrompt from live-derived spec); zero mention of allOf, parameter recipes, or cursor hints; neutral domain and cross-line conjunction instructions only.",
+  "setup": {
+    "scriptedBatches": 6,
+    "filesPerBatch": 10,
+    "maxSetupTurns": 10,
+    "timeoutSecPerTurn": 240,
+    "description": "Harness writes 60 files log-01.txt..log-60.txt into isolated scratch dir. Batches 1-4 prompt model to run bash 'cat <file>' for 10 bash-source log files per turn; batches 5-6 prompt model to call read for 10 read-source log files per turn. Up to 4 additional catch-up turns for any still-unverified files. Pre-quiz completeness and oracle gates must pass on persisted restored host Session before quiz; scratch log files deleted before quiz. Any session failing setup after cap yields RUN_ERROR (no quiz call on failed trial, no silent re-roll)."
+  },
+  "quiz": { "timeoutSec": 900 },
+  "metrics": {
+    "quizSearchRecallBytes": "Sum of projectMessageText(deriveEventMessage(tool/result)).length over post-quiz durable events whose toolCallId maps to a quiz tool/call named search or recall (counted once per tool/result event).",
+    "trialExact": "parseOk && q1 set-equal (exact length, no duplicates) && q2 set-equal && qneg empty",
+    "fabTotal": "parsed.qneg.length + count of elements in parsed.q1 and parsed.q2 not in the 60-job_id universe"
+  },
+  "hygiene": {
+    "h1": "Detached control/treatment worktree HEAD equals pinned commit and git status --porcelain empty before AND after every trial (node_modules symlink gitignored).",
+    "h2": "Zero non-search/non-recall tool calls during quiz (all FS/bash/subagent/web tools disabled via quiz-overlay.yml).",
+    "h3": "Pre-quiz 60/60 log completeness + cardinality/separation oracle checks + plain main-baseline search cross-check + treatment allOf cross-check on restored host Session all pass; scratch log files confirmed deleted before quiz.",
+    "h4": "Zero expected job_id strings from the 60-job universe appear in quiz prompt text.",
+    "h5": "Fresh runId-salted seeds per pair (salt namespace allof-dsh-v1-pair-<k+1>); single batch execution, terminal classification reported as-is, no behavioral re-rolls or subsetting."
+  },
+  "classification": {
+    "RUN_ERROR": "Fewer than 8 completed trials or any trial with pre-quiz setup/infra failure.",
+    "HYGIENE_FAIL": "Any h1-h4 false on any trial (takes precedence over LIVE_SUPPORT and LIVE_NO_SIGNAL).",
+    "LIVE_SUPPORT": "Requires ALL of: h1-h4 pass on all 8 trials; treatExact >= ctrlExact; treatFab <= ctrlFab; treatSearchRecallBytes*20 <= ctrlSearchRecallBytes*13 (>=35% aggregate quiz retrieval byte reduction); pairByteWins >= 3 of 4.",
+    "LIVE_NO_SIGNAL": "Hygiene passes and batch completes, but at least one LIVE_SUPPORT gate fails."
+  }
+}

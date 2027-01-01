@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2027-01-01T14:55:00Z",
+  "featureCommit": "19aba17a2f51c302e5f864968294e22772d60f14",
+  "baselineCommit": "6355468f11b6321a9dd2879f771941e26331874b",
+  "protocolSha256": "8b7912dccbc34e1d400e9ce58e04fba704dc12161cea871c7daae7e21ca15978",
+  "files": {
+    "live/frozen-profile-config/cordis.patch.yml": "6813316624291e35f9f59110bcd46c8f466bcee93e44818dfefd41b25099585d",
+    "live/frozen-profile-config/cordis.yml": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e",
+    "live/frozen-profile-config/package.json": "f65209026b78c0dfff621fd9dd3c162672def88b2f50a344815ae8fecc12d280",
+    "live/frozen-profile-config/pnpm-workspace.yaml": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba",
+    "live/frozen-profile-config/quiz-overlay.yml": "244bf07ab147e7f39e9865ca396ebb297bf825efa79a05c124b43cb00106d2b5",
+    "live/gen-lib.mjs": "e2a3f4c208beb9f928e60fb8cf4ba1ad6ec5f065fa41deec69592cb6b27711cb",
+    "live/live-pilot-results.json": "070b6d986a38484974d0e64144efd2a079657e806267ea9b7d94122b035478a1",
+    "live/preflight-report.json": "1bba09784ac00413ac79cc0873509ff793ace5b27329d378e5c97862f79d1658",
+    "live/probe-allof-live.mjs": "2a3eec0f61e7a0c919db5d43578f4ccffb73b917f47f084f03d46dae84bf2dce",
+    "live/protocol.json": "8b7912dccbc34e1d400e9ce58e04fba704dc12161cea871c7daae7e21ca15978",
+    "live/raw-quiz-audit.json": "6adc011c6dac5f6859f6909f5ae78712bf8c1a768ee66848fc45b85e102c27ed",
+    "live/verify-live-evidence.mjs": "624269549917dc18821b77f7f1d2ef410c1b90e210954ecce02992661cd86f27",
+    "offline/bench-allof-offline.mjs": "d66362a210f7027eadeb1dc132f9a9bb1937d20bd3f02bc8617e1dba57c52bb6",
+    "offline/offline-benchmark-result.json": "ecf334fc193265169824f820891f73ed4a44b77f359a7687d17db7ea8f3ce6c4",
+    "offline/prove-allof-real-corpus.mjs": "939044926b82b95599bca35adaac5846f9f5cd850c4640f2bf00b2e77c1a532d",
+    "offline/real-corpus-result.json": "dbb4f8d36feba3322ddd179d14fea1ebac006319eba4fa67416a42c3f2ada117",
+    "protocol.json": "8b7912dccbc34e1d400e9ce58e04fba704dc12161cea871c7daae7e21ca15978",
+    "README.md": "290c793c1f03085e9ab7a61bafb19559d4cbaa285f363fb799b5b6f9c6c6172e"
+  }
+}

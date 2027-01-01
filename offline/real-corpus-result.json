@@ -1,0 +1,131 @@
+{
+  "corpus": {
+    "root": "/home/jerome/.dsh/sessions",
+    "totalLogFilesFound": 856,
+    "sampledBySha256Rank": 250,
+    "restoredIntoHostSession": 240,
+    "restoreFailures": {
+      "seed user/message at index 8 lacks an identified message": 6,
+      "seed user/message at index 38 lacks an identified message": 1,
+      "seed user/message at index 31 lacks an identified message": 1,
+      "seed user/message at index 28 lacks an identified message": 1,
+      "seed user/message at index 12 lacks an identified message": 1
+    },
+    "hostSessionPackageVersion": "0.4.0-rc.2"
+  },
+  "byteIdentityVsBaselineMain": {
+    "unpagedComparisons": 3774,
+    "unpagedMismatches": 0,
+    "pagedComparisons": 960,
+    "pagedMismatches": 0
+  },
+  "realLogConjunctionGrid": {
+    "rule": "Fixed ex-ante grid pattern->terms: error->[undefined,failed], function->[return,async], const->[require,string], export->[default,function]; no cherry-picking by result size.",
+    "evaluatedPairs": 1854,
+    "aggregateJointMatchReductionVsPatternAlonePct": 56.73,
+    "medianPatternMatchesPerSessionPattern": 7,
+    "medianJointMatchesPerPair": 3,
+    "pairsWithZeroJointMatches": 316,
+    "latencyBestOf2PerSessionPatternTermMs": {
+      "baselineMedian": 0.969,
+      "baselineP95": 9.225,
+      "baselineMean": 3.093,
+      "allOfMedian": 1.106,
+      "allOfP95": 11.708,
+      "allOfMean": 4.016,
+      "medianAddedMsPerCall": 0.137
+    }
+  },
+  "samplePairsHead10": [
+    {
+      "pattern": "function",
+      "term": "return",
+      "patternTotalMatches": 1,
+      "jointTotalMatches": 1,
+      "bestBaselineMs": 0.358,
+      "bestAllOfMs": 0.349,
+      "deltaMs": -0.009
+    },
+    {
+      "pattern": "function",
+      "term": "async",
+      "patternTotalMatches": 1,
+      "jointTotalMatches": 0,
+      "bestBaselineMs": 0.404,
+      "bestAllOfMs": 0.331,
+      "deltaMs": -0.072
+    },
+    {
+      "pattern": "const",
+      "term": "require",
+      "patternTotalMatches": 1,
+      "jointTotalMatches": 1,
+      "bestBaselineMs": 0.25,
+      "bestAllOfMs": 0.332,
+      "deltaMs": 0.082
+    },
+    {
+      "pattern": "const",
+      "term": "string",
+      "patternTotalMatches": 1,
+      "jointTotalMatches": 1,
+      "bestBaselineMs": 0.293,
+      "bestAllOfMs": 0.305,
+      "deltaMs": 0.011
+    },
+    {
+      "pattern": "export",
+      "term": "default",
+      "patternTotalMatches": 1,
+      "jointTotalMatches": 1,
+      "bestBaselineMs": 0.25,
+      "bestAllOfMs": 0.309,
+      "deltaMs": 0.059
+    },
+    {
+      "pattern": "export",
+      "term": "function",
+      "patternTotalMatches": 1,
+      "jointTotalMatches": 1,
+      "bestBaselineMs": 0.259,
+      "bestAllOfMs": 0.31,
+      "deltaMs": 0.052
+    },
+    {
+      "pattern": "error",
+      "term": "undefined",
+      "patternTotalMatches": 24,
+      "jointTotalMatches": 0,
+      "bestBaselineMs": 2.398,
+      "bestAllOfMs": 1.455,
+      "deltaMs": -0.943
+    },
+    {
+      "pattern": "error",
+      "term": "failed",
+      "patternTotalMatches": 24,
+      "jointTotalMatches": 0,
+      "bestBaselineMs": 2.126,
+      "bestAllOfMs": 1.567,
+      "deltaMs": -0.559
+    },
+    {
+      "pattern": "function",
+      "term": "return",
+      "patternTotalMatches": 4,
+      "jointTotalMatches": 4,
+      "bestBaselineMs": 1.374,
+      "bestAllOfMs": 1.825,
+      "deltaMs": 0.451
+    },
+    {
+      "pattern": "function",
+      "term": "async",
+      "patternTotalMatches": 4,
+      "jointTotalMatches": 1,
+      "bestBaselineMs": 1.282,
+      "bestAllOfMs": 1.63,
+      "deltaMs": 0.348
+    }
+  ]
+}

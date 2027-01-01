@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "worktreeHeadsPinned": true,
+    "worktreesCleanWithNodeModulesSymlink": true,
+    "srcDiffFiles": [
+      "src/search.js",
+      "src/tool.js"
+    ],
+    "srcDiffLimitedToSearchAndTool": true,
+    "packageJsonUnchanged": true,
+    "armFeatureOk": true,
+    "allPass": true
+  },
+  "schema": {
+    "controlHasAllOf": false,
+    "treatmentHasAllOf": true,
+    "treatmentAllOfType": "array",
+    "treatmentRequiredParams": [
+      "pattern"
+    ]
+  },
+  "profileDumps": {
+    "control-base": {
+      "ok": true,
+      "disabledCount": 8,
+      "mountedToolPaths": [
+        "file:///tmp/allof-evidence/preflight-work/wt-control/src/tool.js"
+      ]
+    },
+    "control-quiz": {
+      "ok": true,
+      "disabledCount": 21,
+      "mountedToolPaths": [
+        "file:///tmp/allof-evidence/preflight-work/wt-control/src/tool.js"
+      ]
+    },
+    "treatment-base": {
+      "ok": true,
+      "disabledCount": 8,
+      "mountedToolPaths": [
+        "file:///tmp/allof-evidence/preflight-work/wt-treatment/src/tool.js"
+      ]
+    },
+    "treatment-quiz": {
+      "ok": true,
+      "disabledCount": 21,
+      "mountedToolPaths": [
+        "file:///tmp/allof-evidence/preflight-work/wt-treatment/src/tool.js"
+      ]
+    }
+  }
+}

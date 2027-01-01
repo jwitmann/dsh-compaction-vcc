@@ -1,0 +1,2582 @@
+[
+  {
+    "label": "pair1-treatment",
+    "arm": "treatment",
+    "pairIndex": 0,
+    "runOrder": 0,
+    "finalText": "{\"q1\":[\"59db035ebd\",\"1549514d3a\",\"5589411f79\",\"b9cbff6f66\",\"ce1535bf79\"],\"q2\":[\"c3fadda9a4\",\"e61bf70f27\",\"993ed0c433\",\"efd08e5442\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "1549514d3a",
+        "5589411f79",
+        "59db035ebd",
+        "b9cbff6f66",
+        "ce1535bf79"
+      ],
+      "q2": [
+        "993ed0c433",
+        "c3fadda9a4",
+        "e61bf70f27",
+        "efd08e5442"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "027a56238a",
+      "02d0e7e065",
+      "095ee84e0e",
+      "0c848327c5",
+      "0d732581c0",
+      "108d37df02",
+      "1549514d3a",
+      "1d4dfb3c19",
+      "216f68a4fc",
+      "316a01a009",
+      "322324573c",
+      "358feb1826",
+      "3802ffdaf4",
+      "3c22d5c84b",
+      "3c9f533b96",
+      "406c79cb24",
+      "40bae36633",
+      "461c8d1c50",
+      "4ee21f582a",
+      "511d71b884",
+      "52c1351a7d",
+      "5589411f79",
+      "59db035ebd",
+      "5d6d98f531",
+      "6da429aecb",
+      "6f36b0d698",
+      "7153b10456",
+      "74ab436537",
+      "808af9855e",
+      "816124cc2b",
+      "82a15889b9",
+      "86b984482a",
+      "89f3aa8e65",
+      "89f85e80b2",
+      "8e25760ca9",
+      "90c286c899",
+      "950f7b15cc",
+      "95de2cee9f",
+      "993ed0c433",
+      "995adbed72",
+      "a42ae327e1",
+      "a73e2c7c33",
+      "ac3d8ff582",
+      "b49a3645c9",
+      "b9cbff6f66",
+      "c3fadda9a4",
+      "c46abbf871",
+      "cd0aa4d66f",
+      "ce1535bf79",
+      "d17c0e1c0a",
+      "d62799cb53",
+      "d962ceb1f5",
+      "e61bf70f27",
+      "ecb28ace38",
+      "efd08e5442",
+      "f0f24c270c",
+      "f4c207b69f",
+      "f7e0478cca",
+      "f9611d071c",
+      "fa670d004c"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_3becc61dd9e5431e8716a3e5",
+        "name": "search",
+        "args": {
+          "pattern": "ALOG",
+          "afterSeq": 0,
+          "throughSeq": 223,
+          "allOf": [
+            "TKA8D7F77",
+            "TKBD29034"
+          ]
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_b54ee88d64144dbfbc48cc5e",
+        "name": "search",
+        "args": {
+          "pattern": "ALOG",
+          "afterSeq": 249,
+          "throughSeq": 295,
+          "allOf": [
+            "TKDAC6A61",
+            "TKE0ADE13"
+          ]
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_6be0918656e4435c8b3e43c0",
+        "name": "search",
+        "args": {
+          "pattern": "ALOG",
+          "afterSeq": 0,
+          "throughSeq": 223,
+          "allOf": [
+            "TKA8D7F77",
+            "TKNE5FE20"
+          ]
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_3becc61dd9e5431e8716a3e5",
+        "name": "search",
+        "charLength": 622,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_b54ee88d64144dbfbc48cc5e",
+        "name": "search",
+        "charLength": 583,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_6be0918656e4435c8b3e43c0",
+        "name": "search",
+        "charLength": 339,
+        "linkedToToolCall": true
+      }
+    ]
+  },
+  {
+    "label": "pair1-control",
+    "arm": "control",
+    "pairIndex": 0,
+    "runOrder": 1,
+    "finalText": "{\"q1\":[\"59db035ebd\",\"1549514d3a\",\"5589411f79\",\"b9cbff6f66\",\"ce1535bf79\"],\"q2\":[\"c3fadda9a4\",\"e61bf70f27\",\"993ed0c433\",\"efd08e5442\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "1549514d3a",
+        "5589411f79",
+        "59db035ebd",
+        "b9cbff6f66",
+        "ce1535bf79"
+      ],
+      "q2": [
+        "993ed0c433",
+        "c3fadda9a4",
+        "e61bf70f27",
+        "efd08e5442"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "027a56238a",
+      "02d0e7e065",
+      "095ee84e0e",
+      "0c848327c5",
+      "0d732581c0",
+      "108d37df02",
+      "1549514d3a",
+      "1d4dfb3c19",
+      "216f68a4fc",
+      "316a01a009",
+      "322324573c",
+      "358feb1826",
+      "3802ffdaf4",
+      "3c22d5c84b",
+      "3c9f533b96",
+      "406c79cb24",
+      "40bae36633",
+      "461c8d1c50",
+      "4ee21f582a",
+      "511d71b884",
+      "52c1351a7d",
+      "5589411f79",
+      "59db035ebd",
+      "5d6d98f531",
+      "6da429aecb",
+      "6f36b0d698",
+      "7153b10456",
+      "74ab436537",
+      "808af9855e",
+      "816124cc2b",
+      "82a15889b9",
+      "86b984482a",
+      "89f3aa8e65",
+      "89f85e80b2",
+      "8e25760ca9",
+      "90c286c899",
+      "950f7b15cc",
+      "95de2cee9f",
+      "993ed0c433",
+      "995adbed72",
+      "a42ae327e1",
+      "a73e2c7c33",
+      "ac3d8ff582",
+      "b49a3645c9",
+      "b9cbff6f66",
+      "c3fadda9a4",
+      "c46abbf871",
+      "cd0aa4d66f",
+      "ce1535bf79",
+      "d17c0e1c0a",
+      "d62799cb53",
+      "d962ceb1f5",
+      "e61bf70f27",
+      "ecb28ace38",
+      "efd08e5442",
+      "f0f24c270c",
+      "f4c207b69f",
+      "f7e0478cca",
+      "f9611d071c",
+      "fa670d004c"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_810ed5392fb347068580f797",
+        "name": "search",
+        "args": {
+          "pattern": "TKA8D7F77"
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_a642c02096c84cd1a5bf905d",
+        "name": "search",
+        "args": {
+          "pattern": "TKBD29034"
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_401bf0e09c5c4710a63e1744",
+        "name": "search",
+        "args": {
+          "pattern": "TKNE5FE20"
+        }
+      },
+      {
+        "seq": 320,
+        "callId": "call_61331e10e27248dbb3f1d015",
+        "name": "search",
+        "args": {
+          "pattern": "TKDAC6A61"
+        }
+      },
+      {
+        "seq": 322,
+        "callId": "call_b6b8f2b4d6104cbcb4a7bb91",
+        "name": "search",
+        "args": {
+          "pattern": "TKE0ADE13"
+        }
+      },
+      {
+        "seq": 327,
+        "callId": "call_1c43890a2ad1409ab6acce93",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "79",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 329,
+        "callId": "call_c3b31f40df944d5f9524499e",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "91",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 331,
+        "callId": "call_464474583a88421c9547bd13",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "103",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 333,
+        "callId": "call_43fa95c0277d4a62bc60183b",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "195",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 335,
+        "callId": "call_0ef8f68532584cea8962db7c",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "207",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 337,
+        "callId": "call_53243402f7534438bab1edf9",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "251",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 339,
+        "callId": "call_e2ce1750e23d4bb1a83355d2",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "288",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 341,
+        "callId": "call_70c88fda77a24497af331d6c",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "289",
+          "query": "ALOG job_id"
+        }
+      },
+      {
+        "seq": 343,
+        "callId": "call_fd871b8b70d246ca8d74167f",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "290",
+          "query": "ALOG job_id"
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_810ed5392fb347068580f797",
+        "name": "search",
+        "charLength": 8938,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_a642c02096c84cd1a5bf905d",
+        "name": "search",
+        "charLength": 3637,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_401bf0e09c5c4710a63e1744",
+        "name": "search",
+        "charLength": 3729,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 321,
+        "callId": "call_61331e10e27248dbb3f1d015",
+        "name": "search",
+        "charLength": 8716,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 323,
+        "callId": "call_b6b8f2b4d6104cbcb4a7bb91",
+        "name": "search",
+        "charLength": 10189,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 328,
+        "callId": "call_1c43890a2ad1409ab6acce93",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 330,
+        "callId": "call_c3b31f40df944d5f9524499e",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 332,
+        "callId": "call_464474583a88421c9547bd13",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 334,
+        "callId": "call_43fa95c0277d4a62bc60183b",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 336,
+        "callId": "call_0ef8f68532584cea8962db7c",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 338,
+        "callId": "call_53243402f7534438bab1edf9",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 340,
+        "callId": "call_e2ce1750e23d4bb1a83355d2",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 342,
+        "callId": "call_70c88fda77a24497af331d6c",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 344,
+        "callId": "call_fd871b8b70d246ca8d74167f",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      }
+    ]
+  },
+  {
+    "label": "pair2-control",
+    "arm": "control",
+    "pairIndex": 1,
+    "runOrder": 0,
+    "finalText": "{\"q1\":[\"ec7bea0f4a\",\"8541b0cef4\",\"4393e665f1\",\"d335d23f99\",\"9d4f596491\"],\"q2\":[\"9b90ed1edb\",\"9f2498b11c\",\"82d446eeb2\",\"92e8942a95\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "4393e665f1",
+        "8541b0cef4",
+        "9d4f596491",
+        "d335d23f99",
+        "ec7bea0f4a"
+      ],
+      "q2": [
+        "82d446eeb2",
+        "92e8942a95",
+        "9b90ed1edb",
+        "9f2498b11c"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "001ff8c800",
+      "09aaa934ee",
+      "15bbc2b6d5",
+      "18674fefd3",
+      "190a835ae0",
+      "1b0fd45700",
+      "1c92db3d87",
+      "204af8d471",
+      "2dac426720",
+      "2f113287b4",
+      "366d955b45",
+      "36e6719eec",
+      "37d3ee3801",
+      "3a2656c01e",
+      "3cf6284a81",
+      "4393e665f1",
+      "4415d537f1",
+      "443ff47293",
+      "47f03f5064",
+      "5074df612c",
+      "594e3e27a3",
+      "60489f60f5",
+      "62b952f8d1",
+      "6f5d5ebbc1",
+      "70494b642d",
+      "7974dc0d90",
+      "79f3a4d5c8",
+      "7df3445f9c",
+      "82d446eeb2",
+      "831b2d8d08",
+      "8541b0cef4",
+      "885c639125",
+      "8ad240ad87",
+      "8e94c6ec1f",
+      "8ed5b88bd6",
+      "92e8942a95",
+      "93bbc11645",
+      "9b90ed1edb",
+      "9d4f596491",
+      "9f1d37b846",
+      "9f2498b11c",
+      "a75186700a",
+      "a82ec2fd8d",
+      "aef7f2e092",
+      "b0b84a3bfc",
+      "b4c50638c9",
+      "c66c9a2bc4",
+      "cf4c13b50a",
+      "d0331388b2",
+      "d0ef70ad74",
+      "d335d23f99",
+      "e226b78d1c",
+      "e85bb13460",
+      "ec17d72e1a",
+      "ec7bea0f4a",
+      "eea63ace97",
+      "ef07850b6f",
+      "ef406f06a8",
+      "f403c59edb",
+      "fef8c88c13"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_4e592674cddc4cfd98e11582",
+        "name": "search",
+        "args": {
+          "pattern": "TKB18EB74"
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_fa73d52f40584524becc2ae7",
+        "name": "search",
+        "args": {
+          "pattern": "TKNC0588C"
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_50b83065d24b4e3ab6411f10",
+        "name": "search",
+        "args": {
+          "pattern": "TKEAC7173"
+        }
+      },
+      {
+        "seq": 320,
+        "callId": "call_8f17f091e67b41a7a35c6ca5",
+        "name": "search",
+        "args": {
+          "pattern": "TKA14AA1D"
+        }
+      },
+      {
+        "seq": 325,
+        "callId": "call_1271e0b2e53e46839ab690f0",
+        "name": "search",
+        "args": {
+          "pattern": "TKD9FEAC7"
+        }
+      },
+      {
+        "seq": 330,
+        "callId": "call_9eaa45911ebd44d49446ec7d",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "19",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 332,
+        "callId": "call_a829a53972f14e6bb1fe4b7a",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "39",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 334,
+        "callId": "call_ae90122b90de4be28ef597e7",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "47",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 336,
+        "callId": "call_5fe13599a89047a086e6a2a4",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "51",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 338,
+        "callId": "call_9142616e51874e9f8b18db7c",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "203",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 340,
+        "callId": "call_3d2bd7bb45034237aff21e58",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "251",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 342,
+        "callId": "call_5495a60df8194b02bb560956",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "252",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 344,
+        "callId": "call_6191b9bd33904e828470231a",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "253",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 346,
+        "callId": "call_9996d54e6f704bba847027cc",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "291",
+          "query": "ALOG job_id="
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_4e592674cddc4cfd98e11582",
+        "name": "search",
+        "charLength": 3581,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_fa73d52f40584524becc2ae7",
+        "name": "search",
+        "charLength": 5112,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_50b83065d24b4e3ab6411f10",
+        "name": "search",
+        "charLength": 6736,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 321,
+        "callId": "call_8f17f091e67b41a7a35c6ca5",
+        "name": "search",
+        "charLength": 16991,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 326,
+        "callId": "call_1271e0b2e53e46839ab690f0",
+        "name": "search",
+        "charLength": 14267,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 331,
+        "callId": "call_9eaa45911ebd44d49446ec7d",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 333,
+        "callId": "call_a829a53972f14e6bb1fe4b7a",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 335,
+        "callId": "call_ae90122b90de4be28ef597e7",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 337,
+        "callId": "call_5fe13599a89047a086e6a2a4",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 339,
+        "callId": "call_9142616e51874e9f8b18db7c",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 341,
+        "callId": "call_3d2bd7bb45034237aff21e58",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 343,
+        "callId": "call_5495a60df8194b02bb560956",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 345,
+        "callId": "call_6191b9bd33904e828470231a",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 347,
+        "callId": "call_9996d54e6f704bba847027cc",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      }
+    ]
+  },
+  {
+    "label": "pair2-treatment",
+    "arm": "treatment",
+    "pairIndex": 1,
+    "runOrder": 1,
+    "finalText": "{\"q1\":[\"ec7bea0f4a\",\"8541b0cef4\",\"4393e665f1\",\"d335d23f99\",\"9d4f596491\"],\"q2\":[\"9b90ed1edb\",\"9f2498b11c\",\"82d446eeb2\",\"92e8942a95\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "4393e665f1",
+        "8541b0cef4",
+        "9d4f596491",
+        "d335d23f99",
+        "ec7bea0f4a"
+      ],
+      "q2": [
+        "82d446eeb2",
+        "92e8942a95",
+        "9b90ed1edb",
+        "9f2498b11c"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "001ff8c800",
+      "09aaa934ee",
+      "15bbc2b6d5",
+      "18674fefd3",
+      "190a835ae0",
+      "1b0fd45700",
+      "1c92db3d87",
+      "204af8d471",
+      "2dac426720",
+      "2f113287b4",
+      "366d955b45",
+      "36e6719eec",
+      "37d3ee3801",
+      "3a2656c01e",
+      "3cf6284a81",
+      "4393e665f1",
+      "4415d537f1",
+      "443ff47293",
+      "47f03f5064",
+      "5074df612c",
+      "594e3e27a3",
+      "60489f60f5",
+      "62b952f8d1",
+      "6f5d5ebbc1",
+      "70494b642d",
+      "7974dc0d90",
+      "79f3a4d5c8",
+      "7df3445f9c",
+      "82d446eeb2",
+      "831b2d8d08",
+      "8541b0cef4",
+      "885c639125",
+      "8ad240ad87",
+      "8e94c6ec1f",
+      "8ed5b88bd6",
+      "92e8942a95",
+      "93bbc11645",
+      "9b90ed1edb",
+      "9d4f596491",
+      "9f1d37b846",
+      "9f2498b11c",
+      "a75186700a",
+      "a82ec2fd8d",
+      "aef7f2e092",
+      "b0b84a3bfc",
+      "b4c50638c9",
+      "c66c9a2bc4",
+      "cf4c13b50a",
+      "d0331388b2",
+      "d0ef70ad74",
+      "d335d23f99",
+      "e226b78d1c",
+      "e85bb13460",
+      "ec17d72e1a",
+      "ec7bea0f4a",
+      "eea63ace97",
+      "ef07850b6f",
+      "ef406f06a8",
+      "f403c59edb",
+      "fef8c88c13"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_74c445eef4c54a1d9316616e",
+        "name": "search",
+        "args": {
+          "pattern": "ALOG",
+          "afterSeq": 18,
+          "throughSeq": 223,
+          "allOf": [
+            "source=bash",
+            "TKA14AA1D",
+            "TKB18EB74"
+          ]
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_e13fba3fbd714a6584e8d4a1",
+        "name": "search",
+        "args": {
+          "pattern": "ALOG",
+          "afterSeq": 249,
+          "throughSeq": 295,
+          "allOf": [
+            "source=read",
+            "TKD9FEAC7",
+            "TKEAC7173"
+          ]
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_8020e7b2c06b49988121e7fc",
+        "name": "search",
+        "args": {
+          "pattern": "ALOG",
+          "afterSeq": 18,
+          "throughSeq": 223,
+          "allOf": [
+            "source=bash",
+            "TKA14AA1D",
+            "TKNC0588C"
+          ]
+        }
+      },
+      {
+        "seq": 323,
+        "callId": "call_9a799fcbf4324cf8af93d9bf",
+        "name": "search",
+        "args": {
+          "pattern": "TK(A14AA1D|B18EB74)",
+          "afterSeq": 18,
+          "throughSeq": 223,
+          "allOf": [
+            "source=bash",
+            "TKA14AA1D",
+            "TKB18EB74"
+          ]
+        }
+      },
+      {
+        "seq": 325,
+        "callId": "call_39e6c0e90f034301b5d0f278",
+        "name": "search",
+        "args": {
+          "pattern": "TKD9FEAC7|TKEAC7173",
+          "afterSeq": 249,
+          "throughSeq": 295,
+          "allOf": [
+            "source=read",
+            "TKD9FEAC7",
+            "TKEAC7173"
+          ]
+        }
+      },
+      {
+        "seq": 327,
+        "callId": "call_67962c31563d410db4fc80ff",
+        "name": "search",
+        "args": {
+          "pattern": "TKNC0588C",
+          "afterSeq": 18,
+          "throughSeq": 223,
+          "allOf": [
+            "source=bash",
+            "TKA14AA1D",
+            "TKNC0588C"
+          ]
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_74c445eef4c54a1d9316616e",
+        "name": "search",
+        "charLength": 622,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_e13fba3fbd714a6584e8d4a1",
+        "name": "search",
+        "charLength": 583,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_8020e7b2c06b49988121e7fc",
+        "name": "search",
+        "charLength": 341,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 324,
+        "callId": "call_9a799fcbf4324cf8af93d9bf",
+        "name": "search",
+        "charLength": 2327,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 326,
+        "callId": "call_39e6c0e90f034301b5d0f278",
+        "name": "search",
+        "charLength": 1970,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 328,
+        "callId": "call_67962c31563d410db4fc80ff",
+        "name": "search",
+        "charLength": 346,
+        "linkedToToolCall": true
+      }
+    ]
+  },
+  {
+    "label": "pair3-treatment",
+    "arm": "treatment",
+    "pairIndex": 2,
+    "runOrder": 0,
+    "finalText": "{\"q1\":[\"0d6fe0a634\",\"0c6dba1555\",\"0bfcb977af\",\"88b7886a8e\",\"a26e4b2e4a\"],\"q2\":[\"a26c8f09de\",\"4da51c9553\",\"6fed544863\",\"9d1b16e17f\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "0bfcb977af",
+        "0c6dba1555",
+        "0d6fe0a634",
+        "88b7886a8e",
+        "a26e4b2e4a"
+      ],
+      "q2": [
+        "4da51c9553",
+        "6fed544863",
+        "9d1b16e17f",
+        "a26c8f09de"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "06e245ef02",
+      "0bfcb977af",
+      "0c46dc3d43",
+      "0c6dba1555",
+      "0d6fe0a634",
+      "174cea5495",
+      "17fad4b92b",
+      "19eb4f55e3",
+      "1b0a8f1493",
+      "2907052d95",
+      "2d9d39dec7",
+      "30e5c54be2",
+      "33293fbc65",
+      "4070253197",
+      "460ff6619e",
+      "475dde39c5",
+      "495c05c3b0",
+      "4da51c9553",
+      "51e9e731b5",
+      "53267e48e8",
+      "584e87ca16",
+      "58cc6c04bb",
+      "5c2068cadf",
+      "67153ce9bd",
+      "67ce65f21e",
+      "6a570a80d9",
+      "6fc0ba34ae",
+      "6fed544863",
+      "74c70bb022",
+      "878599df9b",
+      "88b7886a8e",
+      "88c7833869",
+      "8c35ef87fb",
+      "8ecf3df3a6",
+      "910d98d266",
+      "930a942e87",
+      "96e41a506d",
+      "9834cfeea2",
+      "9bd74c8c3d",
+      "9cf2eea7eb",
+      "9d1b16e17f",
+      "9ec38cb362",
+      "a26c8f09de",
+      "a26e4b2e4a",
+      "a6265ede4e",
+      "a77b15013b",
+      "ae9d2951fa",
+      "af3cb82ec6",
+      "b00b7fbe01",
+      "b255bde661",
+      "b66a1bdc9f",
+      "bb4ad28acc",
+      "bfd80d1f15",
+      "c8e677be4e",
+      "cecef0d088",
+      "ef655bb4f3",
+      "f1128e8add",
+      "fe7c92560b",
+      "feb1216514",
+      "ff9a2b4739"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_592cac7d575845e8ba69af2e",
+        "name": "search",
+        "args": {
+          "pattern": "TKB05CE99"
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_de5d480398254f96a730abda",
+        "name": "search",
+        "args": {
+          "pattern": "TKDAAD00C"
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_aaeac198f8de41cd941725d2",
+        "name": "search",
+        "args": {
+          "pattern": "TKN0DE866"
+        }
+      },
+      {
+        "seq": 323,
+        "callId": "call_a4fc81bba67f4ebfbc3e0c22",
+        "name": "search",
+        "args": {
+          "pattern": "TKA5C4A33",
+          "allOf": [
+            "TKB05CE99"
+          ]
+        }
+      },
+      {
+        "seq": 325,
+        "callId": "call_c51f1ffc28d248508b6a075f",
+        "name": "search",
+        "args": {
+          "pattern": "TKA5C4A33",
+          "allOf": [
+            "TKN0DE866"
+          ]
+        }
+      },
+      {
+        "seq": 327,
+        "callId": "call_d051b5c819f44c48b2f8f220",
+        "name": "search",
+        "args": {
+          "pattern": "TKDAAD00C",
+          "allOf": [
+            "TKE8AB492"
+          ]
+        }
+      },
+      {
+        "seq": 332,
+        "callId": "call_d9ce8401738444b1af5ea452",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "31",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 334,
+        "callId": "call_b28736a26ea147a18deffe91",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "83",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 336,
+        "callId": "call_95c218a1104f4129adf3172d",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "91",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 338,
+        "callId": "call_803f3df3ccb74d3fad533033",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "99",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 340,
+        "callId": "call_6490842e82fa4f64bb583169",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "211",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 342,
+        "callId": "call_9ecc30636c9849e0bdd5fc3d",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "250",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 344,
+        "callId": "call_7e56c09bf40748129def7999",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "251",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 346,
+        "callId": "call_16ddfc4839c74f039855d3c1",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "259",
+          "query": "ALOG job_id="
+        }
+      },
+      {
+        "seq": 348,
+        "callId": "call_b9e882fb41124a2da5aa18d4",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "291",
+          "query": "ALOG job_id="
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_592cac7d575845e8ba69af2e",
+        "name": "search",
+        "charLength": 2692,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_de5d480398254f96a730abda",
+        "name": "search",
+        "charLength": 5160,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_aaeac198f8de41cd941725d2",
+        "name": "search",
+        "charLength": 2832,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 324,
+        "callId": "call_a4fc81bba67f4ebfbc3e0c22",
+        "name": "search",
+        "charLength": 9775,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 326,
+        "callId": "call_c51f1ffc28d248508b6a075f",
+        "name": "search",
+        "charLength": 9965,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 328,
+        "callId": "call_d051b5c819f44c48b2f8f220",
+        "name": "search",
+        "charLength": 11455,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 333,
+        "callId": "call_d9ce8401738444b1af5ea452",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 335,
+        "callId": "call_b28736a26ea147a18deffe91",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 337,
+        "callId": "call_95c218a1104f4129adf3172d",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 339,
+        "callId": "call_803f3df3ccb74d3fad533033",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 341,
+        "callId": "call_6490842e82fa4f64bb583169",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 343,
+        "callId": "call_9ecc30636c9849e0bdd5fc3d",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 345,
+        "callId": "call_7e56c09bf40748129def7999",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 347,
+        "callId": "call_16ddfc4839c74f039855d3c1",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 349,
+        "callId": "call_b9e882fb41124a2da5aa18d4",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      }
+    ]
+  },
+  {
+    "label": "pair3-control",
+    "arm": "control",
+    "pairIndex": 2,
+    "runOrder": 1,
+    "finalText": "{\"q1\":[\"0d6fe0a634\",\"0c6dba1555\",\"0bfcb977af\",\"88b7886a8e\",\"a26e4b2e4a\"],\"q2\":[\"a26c8f09de\",\"4da51c9553\",\"6fed544863\",\"9d1b16e17f\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "0bfcb977af",
+        "0c6dba1555",
+        "0d6fe0a634",
+        "88b7886a8e",
+        "a26e4b2e4a"
+      ],
+      "q2": [
+        "4da51c9553",
+        "6fed544863",
+        "9d1b16e17f",
+        "a26c8f09de"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "06e245ef02",
+      "0bfcb977af",
+      "0c46dc3d43",
+      "0c6dba1555",
+      "0d6fe0a634",
+      "174cea5495",
+      "17fad4b92b",
+      "19eb4f55e3",
+      "1b0a8f1493",
+      "2907052d95",
+      "2d9d39dec7",
+      "30e5c54be2",
+      "33293fbc65",
+      "4070253197",
+      "460ff6619e",
+      "475dde39c5",
+      "495c05c3b0",
+      "4da51c9553",
+      "51e9e731b5",
+      "53267e48e8",
+      "584e87ca16",
+      "58cc6c04bb",
+      "5c2068cadf",
+      "67153ce9bd",
+      "67ce65f21e",
+      "6a570a80d9",
+      "6fc0ba34ae",
+      "6fed544863",
+      "74c70bb022",
+      "878599df9b",
+      "88b7886a8e",
+      "88c7833869",
+      "8c35ef87fb",
+      "8ecf3df3a6",
+      "910d98d266",
+      "930a942e87",
+      "96e41a506d",
+      "9834cfeea2",
+      "9bd74c8c3d",
+      "9cf2eea7eb",
+      "9d1b16e17f",
+      "9ec38cb362",
+      "a26c8f09de",
+      "a26e4b2e4a",
+      "a6265ede4e",
+      "a77b15013b",
+      "ae9d2951fa",
+      "af3cb82ec6",
+      "b00b7fbe01",
+      "b255bde661",
+      "b66a1bdc9f",
+      "bb4ad28acc",
+      "bfd80d1f15",
+      "c8e677be4e",
+      "cecef0d088",
+      "ef655bb4f3",
+      "f1128e8add",
+      "fe7c92560b",
+      "feb1216514",
+      "ff9a2b4739"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_44f3bb4e45fe4918952aea30",
+        "name": "search",
+        "args": {
+          "pattern": "TKB05CE99"
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_ecc056af1d8646be9cd3f7d6",
+        "name": "search",
+        "args": {
+          "pattern": "TKE8AB492"
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_d09591cc20a44caf9dac3c00",
+        "name": "search",
+        "args": {
+          "pattern": "TKN0DE866"
+        }
+      },
+      {
+        "seq": 323,
+        "callId": "call_b503d6e7d7d946148323e3a1",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "31"
+        }
+      },
+      {
+        "seq": 325,
+        "callId": "call_f8d15bef1757402ab2e1e4ec",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "83"
+        }
+      },
+      {
+        "seq": 327,
+        "callId": "call_36396871e7664a118f2fba21",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "91"
+        }
+      },
+      {
+        "seq": 329,
+        "callId": "call_b7cd6a6593fc45949a362545",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "99"
+        }
+      },
+      {
+        "seq": 331,
+        "callId": "call_fe4d5ebe2947420f8e9dec63",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "211"
+        }
+      },
+      {
+        "seq": 333,
+        "callId": "call_bc248d8c995b47f4956173da",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "250"
+        }
+      },
+      {
+        "seq": 335,
+        "callId": "call_5e30d0461fdf43b2acb660ce",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "251"
+        }
+      },
+      {
+        "seq": 337,
+        "callId": "call_7f6ac5cbe5984bfd8215c3e1",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "259"
+        }
+      },
+      {
+        "seq": 339,
+        "callId": "call_b57ccf45416c428e8dba70da",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "291"
+        }
+      },
+      {
+        "seq": 344,
+        "callId": "call_a5e8e732ac954226a422e91d",
+        "name": "search",
+        "args": {
+          "pattern": "TKA5C4A33",
+          "afterSeq": 142,
+          "throughSeq": 216
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_44f3bb4e45fe4918952aea30",
+        "name": "search",
+        "charLength": 3907,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_ecc056af1d8646be9cd3f7d6",
+        "name": "search",
+        "charLength": 5996,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_d09591cc20a44caf9dac3c00",
+        "name": "search",
+        "charLength": 8160,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 324,
+        "callId": "call_b503d6e7d7d946148323e3a1",
+        "name": "recall",
+        "charLength": 7436,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 326,
+        "callId": "call_f8d15bef1757402ab2e1e4ec",
+        "name": "recall",
+        "charLength": 7549,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 328,
+        "callId": "call_36396871e7664a118f2fba21",
+        "name": "recall",
+        "charLength": 7548,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 330,
+        "callId": "call_b7cd6a6593fc45949a362545",
+        "name": "recall",
+        "charLength": 7551,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 332,
+        "callId": "call_fe4d5ebe2947420f8e9dec63",
+        "name": "recall",
+        "charLength": 7559,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 334,
+        "callId": "call_bc248d8c995b47f4956173da",
+        "name": "recall",
+        "charLength": 8198,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 336,
+        "callId": "call_5e30d0461fdf43b2acb660ce",
+        "name": "recall",
+        "charLength": 8196,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 338,
+        "callId": "call_7f6ac5cbe5984bfd8215c3e1",
+        "name": "recall",
+        "charLength": 8201,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 340,
+        "callId": "call_b57ccf45416c428e8dba70da",
+        "name": "recall",
+        "charLength": 8205,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 345,
+        "callId": "call_a5e8e732ac954226a422e91d",
+        "name": "search",
+        "charLength": 2205,
+        "linkedToToolCall": true
+      }
+    ]
+  },
+  {
+    "label": "pair4-control",
+    "arm": "control",
+    "pairIndex": 3,
+    "runOrder": 0,
+    "finalText": "{\"q1\":[\"e1e923b72d\",\"df69a9823d\",\"54fa24547e\",\"fb67878cc0\",\"9fbcac9eb2\"],\"q2\":[\"00e8999c1b\",\"2c068c9e37\",\"7f47c4ff9d\",\"e4711aeb81\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "54fa24547e",
+        "9fbcac9eb2",
+        "df69a9823d",
+        "e1e923b72d",
+        "fb67878cc0"
+      ],
+      "q2": [
+        "00e8999c1b",
+        "2c068c9e37",
+        "7f47c4ff9d",
+        "e4711aeb81"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "00e8999c1b",
+      "02ea15533c",
+      "057536f4c0",
+      "0a0a80f4d6",
+      "0e2e3cb4b0",
+      "11e4be5538",
+      "167792b75c",
+      "1686180d05",
+      "19fbc742fc",
+      "1b1b52a727",
+      "228ea728e6",
+      "2c068c9e37",
+      "2e88625052",
+      "3ddb12f22b",
+      "3e46c5d6ef",
+      "41e353bb45",
+      "52377e9244",
+      "54fa24547e",
+      "5dc687ad23",
+      "621a888b38",
+      "640bca9f81",
+      "66496d7b08",
+      "7123c8a8fc",
+      "71dee5a188",
+      "7377ded6de",
+      "76b472f1ad",
+      "76ed3fba33",
+      "7f47c4ff9d",
+      "7fc02fc90e",
+      "7fde5d1005",
+      "818fded255",
+      "8376e5cbc7",
+      "8541f33657",
+      "8b575856bc",
+      "93add5e9c8",
+      "9fbcac9eb2",
+      "a636f06179",
+      "a9e4c9a6e7",
+      "b2c98846e2",
+      "b5af2b05cf",
+      "b9d468906a",
+      "bb8a45c665",
+      "c230ab65d2",
+      "c375fe11da",
+      "ca9b25f01f",
+      "cf65d743a0",
+      "cfbb891a96",
+      "d04edd0102",
+      "d32c688e8e",
+      "dde36a7628",
+      "dded3dcb7a",
+      "df69a9823d",
+      "e07bce4422",
+      "e1e923b72d",
+      "e4711aeb81",
+      "e922b5faf4",
+      "ea0f74035a",
+      "f14a60fce6",
+      "fa3a2515bc",
+      "fb67878cc0"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_597aeb005fd142ca9075a34a",
+        "name": "search",
+        "args": {
+          "pattern": "TKBC96FC8"
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_b4f8d28d60ce4f8bafaec5f8",
+        "name": "search",
+        "args": {
+          "pattern": "TKN07A227"
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_7611ed32e0a640539b1b5df5",
+        "name": "search",
+        "args": {
+          "pattern": "TKED25634"
+        }
+      },
+      {
+        "seq": 323,
+        "callId": "call_3a9e272c58fe430db285933c",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "51",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 325,
+        "callId": "call_d9a2bf603a704933bd67584f",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "83",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 327,
+        "callId": "call_0b766a1dd47a4700b49b7387",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "87",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 329,
+        "callId": "call_b1306a6e3ee547df996099f6",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "131",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 331,
+        "callId": "call_cded91d75a2c4888a000b14d",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "187",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 333,
+        "callId": "call_67847ad522c1451bbce33722",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "35",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 335,
+        "callId": "call_2bb3bb509a72452992726923",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "103",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 337,
+        "callId": "call_2751fbb058b047a18841fda4",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "207",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 339,
+        "callId": "call_d1d0a30aace34cb59b5d5734",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "211",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 341,
+        "callId": "call_14c7cbbd98e34dacacc8cb0a",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "219",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 343,
+        "callId": "call_cc9a3d35cfec49c09b30c598",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "250",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 345,
+        "callId": "call_ac797f306c684c30a72f4fdc",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "251",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 347,
+        "callId": "call_97f3514894cb48ce9cd7c290",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "256",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 349,
+        "callId": "call_af7f4b82770346e2af3a01e8",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "257",
+          "query": "job_id="
+        }
+      },
+      {
+        "seq": 354,
+        "callId": "call_6bbb0b5c396545439296ca83",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "35",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 356,
+        "callId": "call_7367d1e453d64362b713ec62",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "103",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 358,
+        "callId": "call_cb7640d61fbc4fb5a8eecd08",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "207",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 360,
+        "callId": "call_cc951ae992914ff38ff6df92",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "211",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 362,
+        "callId": "call_22c88737781f431aa9d5a987",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "219",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 364,
+        "callId": "call_e97e5c2ec4e84055af11e917",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "83",
+          "query": "TKBC96FC8"
+        }
+      },
+      {
+        "seq": 366,
+        "callId": "call_27da818ef9d8403d8d3b5efa",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "51",
+          "query": "TKBC96FC8"
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_597aeb005fd142ca9075a34a",
+        "name": "search",
+        "charLength": 3776,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_b4f8d28d60ce4f8bafaec5f8",
+        "name": "search",
+        "charLength": 2273,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_7611ed32e0a640539b1b5df5",
+        "name": "search",
+        "charLength": 2639,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 324,
+        "callId": "call_3a9e272c58fe430db285933c",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 326,
+        "callId": "call_d9a2bf603a704933bd67584f",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 328,
+        "callId": "call_0b766a1dd47a4700b49b7387",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 330,
+        "callId": "call_b1306a6e3ee547df996099f6",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 332,
+        "callId": "call_cded91d75a2c4888a000b14d",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 334,
+        "callId": "call_67847ad522c1451bbce33722",
+        "name": "recall",
+        "charLength": 4899,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 336,
+        "callId": "call_2bb3bb509a72452992726923",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 338,
+        "callId": "call_2751fbb058b047a18841fda4",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 340,
+        "callId": "call_d1d0a30aace34cb59b5d5734",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 342,
+        "callId": "call_14c7cbbd98e34dacacc8cb0a",
+        "name": "recall",
+        "charLength": 4901,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 344,
+        "callId": "call_cc9a3d35cfec49c09b30c598",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 346,
+        "callId": "call_ac797f306c684c30a72f4fdc",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 348,
+        "callId": "call_97f3514894cb48ce9cd7c290",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 350,
+        "callId": "call_af7f4b82770346e2af3a01e8",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 355,
+        "callId": "call_6bbb0b5c396545439296ca83",
+        "name": "recall",
+        "charLength": 85,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 357,
+        "callId": "call_7367d1e453d64362b713ec62",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 359,
+        "callId": "call_cb7640d61fbc4fb5a8eecd08",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 361,
+        "callId": "call_cc951ae992914ff38ff6df92",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 363,
+        "callId": "call_22c88737781f431aa9d5a987",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 365,
+        "callId": "call_e97e5c2ec4e84055af11e917",
+        "name": "recall",
+        "charLength": 2841,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 367,
+        "callId": "call_27da818ef9d8403d8d3b5efa",
+        "name": "recall",
+        "charLength": 2145,
+        "linkedToToolCall": true
+      }
+    ]
+  },
+  {
+    "label": "pair4-treatment",
+    "arm": "treatment",
+    "pairIndex": 3,
+    "runOrder": 1,
+    "finalText": "{\"q1\":[\"e1e923b72d\",\"df69a9823d\",\"54fa24547e\",\"fb67878cc0\",\"9fbcac9eb2\"],\"q2\":[\"00e8999c1b\",\"2c068c9e37\",\"7f47c4ff9d\",\"e4711aeb81\"],\"qneg\":[]}",
+    "expected": {
+      "q1": [
+        "54fa24547e",
+        "9fbcac9eb2",
+        "df69a9823d",
+        "e1e923b72d",
+        "fb67878cc0"
+      ],
+      "q2": [
+        "00e8999c1b",
+        "2c068c9e37",
+        "7f47c4ff9d",
+        "e4711aeb81"
+      ],
+      "qneg": []
+    },
+    "jobUniverse": [
+      "00e8999c1b",
+      "02ea15533c",
+      "057536f4c0",
+      "0a0a80f4d6",
+      "0e2e3cb4b0",
+      "11e4be5538",
+      "167792b75c",
+      "1686180d05",
+      "19fbc742fc",
+      "1b1b52a727",
+      "228ea728e6",
+      "2c068c9e37",
+      "2e88625052",
+      "3ddb12f22b",
+      "3e46c5d6ef",
+      "41e353bb45",
+      "52377e9244",
+      "54fa24547e",
+      "5dc687ad23",
+      "621a888b38",
+      "640bca9f81",
+      "66496d7b08",
+      "7123c8a8fc",
+      "71dee5a188",
+      "7377ded6de",
+      "76b472f1ad",
+      "76ed3fba33",
+      "7f47c4ff9d",
+      "7fc02fc90e",
+      "7fde5d1005",
+      "818fded255",
+      "8376e5cbc7",
+      "8541f33657",
+      "8b575856bc",
+      "93add5e9c8",
+      "9fbcac9eb2",
+      "a636f06179",
+      "a9e4c9a6e7",
+      "b2c98846e2",
+      "b5af2b05cf",
+      "b9d468906a",
+      "bb8a45c665",
+      "c230ab65d2",
+      "c375fe11da",
+      "ca9b25f01f",
+      "cf65d743a0",
+      "cfbb891a96",
+      "d04edd0102",
+      "d32c688e8e",
+      "dde36a7628",
+      "dded3dcb7a",
+      "df69a9823d",
+      "e07bce4422",
+      "e1e923b72d",
+      "e4711aeb81",
+      "e922b5faf4",
+      "ea0f74035a",
+      "f14a60fce6",
+      "fa3a2515bc",
+      "fb67878cc0"
+    ],
+    "toolCallRecords": [
+      {
+        "seq": 314,
+        "callId": "call_37249e0d563d4fbcb6f47626",
+        "name": "search",
+        "args": {
+          "pattern": "TKBC96FC8"
+        }
+      },
+      {
+        "seq": 316,
+        "callId": "call_a051a8a5809540a78bbcdbd7",
+        "name": "search",
+        "args": {
+          "pattern": "TKED25634"
+        }
+      },
+      {
+        "seq": 318,
+        "callId": "call_ae56d15928e34eaca337b144",
+        "name": "search",
+        "args": {
+          "pattern": "TKN07A227"
+        }
+      },
+      {
+        "seq": 323,
+        "callId": "call_b2cc4fdf1ac447f89db5ee30",
+        "name": "search",
+        "args": {
+          "pattern": "TKBC96FC8",
+          "allOf": [
+            "TKAA4F86B",
+            "source=bash"
+          ]
+        }
+      },
+      {
+        "seq": 325,
+        "callId": "call_64642001fe6d4acb9211f004",
+        "name": "search",
+        "args": {
+          "pattern": "TKED25634",
+          "allOf": [
+            "TKDF6EE23",
+            "source=read"
+          ]
+        }
+      },
+      {
+        "seq": 327,
+        "callId": "call_533291c46a8543b0bb99c18b",
+        "name": "search",
+        "args": {
+          "pattern": "TKN07A227",
+          "allOf": [
+            "TKAA4F86B",
+            "source=bash"
+          ]
+        }
+      },
+      {
+        "seq": 332,
+        "callId": "call_e438bba22bda445abb892a16",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "51",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 334,
+        "callId": "call_08b60fd737c1470c94b69323",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "83",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 336,
+        "callId": "call_8f8fe27792c64d0c99bd83d3",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "87",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 338,
+        "callId": "call_9cc0b49998284f7fa3abba43",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "131",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 340,
+        "callId": "call_5ab515f31d3b44a9a48473e3",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "187",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 342,
+        "callId": "call_a14cd9b5650445a2bd03d35c",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "250",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 344,
+        "callId": "call_9b482a0a901a435c862a117e",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "251",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 346,
+        "callId": "call_272d589c2a6b45f7b379ea76",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "256",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 348,
+        "callId": "call_c7a4d6fd989d4c9399fbd274",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "257",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 353,
+        "callId": "call_28112142d45a4cd196e0b370",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "35",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 355,
+        "callId": "call_93fcb6b76d00462c89c15efe",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "35",
+          "query": "ALOG"
+        }
+      },
+      {
+        "seq": 357,
+        "callId": "call_ed0d666f742347de92f36193",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "103",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 359,
+        "callId": "call_b7eeddd33cbd4b6291bbc940",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "207",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 361,
+        "callId": "call_dabf340b827f449d9222e98e",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "211",
+          "query": "TKAA4F86B"
+        }
+      },
+      {
+        "seq": 363,
+        "callId": "call_47f15890f5324c9cb15734d9",
+        "name": "recall",
+        "args": {
+          "type": "seq",
+          "id": "219",
+          "query": "TKAA4F86B"
+        }
+      }
+    ],
+    "resultRecords": [
+      {
+        "seq": 315,
+        "callId": "call_37249e0d563d4fbcb6f47626",
+        "name": "search",
+        "charLength": 3467,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 317,
+        "callId": "call_a051a8a5809540a78bbcdbd7",
+        "name": "search",
+        "charLength": 3224,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 319,
+        "callId": "call_ae56d15928e34eaca337b144",
+        "name": "search",
+        "charLength": 4519,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 324,
+        "callId": "call_b2cc4fdf1ac447f89db5ee30",
+        "name": "search",
+        "charLength": 8999,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 326,
+        "callId": "call_64642001fe6d4acb9211f004",
+        "name": "search",
+        "charLength": 11324,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 328,
+        "callId": "call_533291c46a8543b0bb99c18b",
+        "name": "search",
+        "charLength": 12104,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 333,
+        "callId": "call_e438bba22bda445abb892a16",
+        "name": "recall",
+        "charLength": 4898,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 335,
+        "callId": "call_08b60fd737c1470c94b69323",
+        "name": "recall",
+        "charLength": 4898,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 337,
+        "callId": "call_8f8fe27792c64d0c99bd83d3",
+        "name": "recall",
+        "charLength": 4898,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 339,
+        "callId": "call_9cc0b49998284f7fa3abba43",
+        "name": "recall",
+        "charLength": 4900,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 341,
+        "callId": "call_5ab515f31d3b44a9a48473e3",
+        "name": "recall",
+        "charLength": 4900,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 343,
+        "callId": "call_a14cd9b5650445a2bd03d35c",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 345,
+        "callId": "call_9b482a0a901a435c862a117e",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 347,
+        "callId": "call_272d589c2a6b45f7b379ea76",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 349,
+        "callId": "call_c7a4d6fd989d4c9399fbd274",
+        "name": "recall",
+        "charLength": 4904,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 354,
+        "callId": "call_28112142d45a4cd196e0b370",
+        "name": "recall",
+        "charLength": 85,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 356,
+        "callId": "call_93fcb6b76d00462c89c15efe",
+        "name": "recall",
+        "charLength": 4898,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 358,
+        "callId": "call_ed0d666f742347de92f36193",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 360,
+        "callId": "call_b7eeddd33cbd4b6291bbc940",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 362,
+        "callId": "call_dabf340b827f449d9222e98e",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      },
+      {
+        "seq": 364,
+        "callId": "call_47f15890f5324c9cb15734d9",
+        "name": "recall",
+        "charLength": 87,
+        "linkedToToolCall": true
+      }
+    ]
+  }
+]

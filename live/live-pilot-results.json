@@ -1,0 +1,853 @@
+{
+  "runId": "2027-01-01T14-45-03-796Z-65a5",
+  "protocolFrozenSha256": "8b7912dccbc34e1d400e9ce58e04fba704dc12161cea871c7daae7e21ca15978",
+  "summary": {
+    "verdict": "LIVE_SUPPORT",
+    "exactOk": true,
+    "fabOk": true,
+    "bytesGateOk": true,
+    "pairsOk": true,
+    "ctrlExact": 4,
+    "treatExact": 4,
+    "ctrlFab": 0,
+    "treatFab": 0,
+    "ctrlSearchRecallBytes": 343562,
+    "treatSearchRecallBytes": 186803,
+    "pairByteWins": 3,
+    "ctrlToolCalls": 65,
+    "treatToolCalls": 45,
+    "treatAllOfMentions": 0,
+    "ctrlAllOfMentions": 0,
+    "byteReductionRatio": 0.4563
+  },
+  "results": [
+    {
+      "pairIndex": 0,
+      "arm": "treatment",
+      "runOrder": 0,
+      "label": "pair1-treatment",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-1",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "19aba17a2f51c302e5f864968294e22772d60f14",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 1544,
+      "vccToolCallCount": 3,
+      "searchCalls": 3,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 3,
+      "searchCallPatterns": [
+        {
+          "pattern": "ALOG",
+          "hasAllOf": true,
+          "allOfCount": 2,
+          "usesAfterSeq": true
+        },
+        {
+          "pattern": "ALOG",
+          "hasAllOf": true,
+          "allOfCount": 2,
+          "usesAfterSeq": true
+        },
+        {
+          "pattern": "ALOG",
+          "hasAllOf": true,
+          "allOfCount": 2,
+          "usesAfterSeq": true
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "59db035ebd",
+          "1549514d3a",
+          "5589411f79",
+          "b9cbff6f66",
+          "ce1535bf79"
+        ],
+        "q2": [
+          "c3fadda9a4",
+          "e61bf70f27",
+          "993ed0c433",
+          "efd08e5442"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "1549514d3a",
+        "5589411f79",
+        "59db035ebd",
+        "b9cbff6f66",
+        "ce1535bf79"
+      ],
+      "expectedQ2": [
+        "993ed0c433",
+        "c3fadda9a4",
+        "e61bf70f27",
+        "efd08e5442"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 62
+    },
+    {
+      "pairIndex": 0,
+      "arm": "control",
+      "runOrder": 1,
+      "label": "pair1-control",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-1",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "6355468f11b6321a9dd2879f771941e26331874b",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 79326,
+      "vccToolCallCount": 14,
+      "searchCalls": 5,
+      "recallCalls": 9,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 0,
+      "searchCallPatterns": [
+        {
+          "pattern": "TKA8D7F77",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKBD29034",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKNE5FE20",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKDAC6A61",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKE0ADE13",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "59db035ebd",
+          "1549514d3a",
+          "5589411f79",
+          "b9cbff6f66",
+          "ce1535bf79"
+        ],
+        "q2": [
+          "c3fadda9a4",
+          "e61bf70f27",
+          "993ed0c433",
+          "efd08e5442"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "1549514d3a",
+        "5589411f79",
+        "59db035ebd",
+        "b9cbff6f66",
+        "ce1535bf79"
+      ],
+      "expectedQ2": [
+        "993ed0c433",
+        "c3fadda9a4",
+        "e61bf70f27",
+        "efd08e5442"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 62
+    },
+    {
+      "pairIndex": 1,
+      "arm": "control",
+      "runOrder": 0,
+      "label": "pair2-control",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-2",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "6355468f11b6321a9dd2879f771941e26331874b",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 90800,
+      "vccToolCallCount": 14,
+      "searchCalls": 5,
+      "recallCalls": 9,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 0,
+      "searchCallPatterns": [
+        {
+          "pattern": "TKB18EB74",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKNC0588C",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKEAC7173",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKA14AA1D",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKD9FEAC7",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "ec7bea0f4a",
+          "8541b0cef4",
+          "4393e665f1",
+          "d335d23f99",
+          "9d4f596491"
+        ],
+        "q2": [
+          "9b90ed1edb",
+          "9f2498b11c",
+          "82d446eeb2",
+          "92e8942a95"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "4393e665f1",
+        "8541b0cef4",
+        "9d4f596491",
+        "d335d23f99",
+        "ec7bea0f4a"
+      ],
+      "expectedQ2": [
+        "82d446eeb2",
+        "92e8942a95",
+        "9b90ed1edb",
+        "9f2498b11c"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 61
+    },
+    {
+      "pairIndex": 1,
+      "arm": "treatment",
+      "runOrder": 1,
+      "label": "pair2-treatment",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-2",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "19aba17a2f51c302e5f864968294e22772d60f14",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 6189,
+      "vccToolCallCount": 6,
+      "searchCalls": 6,
+      "recallCalls": 0,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 6,
+      "searchCallPatterns": [
+        {
+          "pattern": "ALOG",
+          "hasAllOf": true,
+          "allOfCount": 3,
+          "usesAfterSeq": true
+        },
+        {
+          "pattern": "ALOG",
+          "hasAllOf": true,
+          "allOfCount": 3,
+          "usesAfterSeq": true
+        },
+        {
+          "pattern": "ALOG",
+          "hasAllOf": true,
+          "allOfCount": 3,
+          "usesAfterSeq": true
+        },
+        {
+          "pattern": "TK(A14AA1D|B18EB74)",
+          "hasAllOf": true,
+          "allOfCount": 3,
+          "usesAfterSeq": true
+        },
+        {
+          "pattern": "TKD9FEAC7|TKEAC7173",
+          "hasAllOf": true,
+          "allOfCount": 3,
+          "usesAfterSeq": true
+        },
+        {
+          "pattern": "TKNC0588C",
+          "hasAllOf": true,
+          "allOfCount": 3,
+          "usesAfterSeq": true
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "ec7bea0f4a",
+          "8541b0cef4",
+          "4393e665f1",
+          "d335d23f99",
+          "9d4f596491"
+        ],
+        "q2": [
+          "9b90ed1edb",
+          "9f2498b11c",
+          "82d446eeb2",
+          "92e8942a95"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "4393e665f1",
+        "8541b0cef4",
+        "9d4f596491",
+        "d335d23f99",
+        "ec7bea0f4a"
+      ],
+      "expectedQ2": [
+        "82d446eeb2",
+        "92e8942a95",
+        "9b90ed1edb",
+        "9f2498b11c"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 61
+    },
+    {
+      "pairIndex": 2,
+      "arm": "treatment",
+      "runOrder": 0,
+      "label": "pair3-treatment",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-3",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "19aba17a2f51c302e5f864968294e22772d60f14",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 85992,
+      "vccToolCallCount": 15,
+      "searchCalls": 6,
+      "recallCalls": 9,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 3,
+      "searchCallPatterns": [
+        {
+          "pattern": "TKB05CE99",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKDAAD00C",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKN0DE866",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKA5C4A33",
+          "hasAllOf": true,
+          "allOfCount": 1,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKA5C4A33",
+          "hasAllOf": true,
+          "allOfCount": 1,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKDAAD00C",
+          "hasAllOf": true,
+          "allOfCount": 1,
+          "usesAfterSeq": false
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "0d6fe0a634",
+          "0c6dba1555",
+          "0bfcb977af",
+          "88b7886a8e",
+          "a26e4b2e4a"
+        ],
+        "q2": [
+          "a26c8f09de",
+          "4da51c9553",
+          "6fed544863",
+          "9d1b16e17f"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "0bfcb977af",
+        "0c6dba1555",
+        "0d6fe0a634",
+        "88b7886a8e",
+        "a26e4b2e4a"
+      ],
+      "expectedQ2": [
+        "4da51c9553",
+        "6fed544863",
+        "9d1b16e17f",
+        "a26c8f09de"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 60
+    },
+    {
+      "pairIndex": 2,
+      "arm": "control",
+      "runOrder": 1,
+      "label": "pair3-control",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-3",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "6355468f11b6321a9dd2879f771941e26331874b",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 90711,
+      "vccToolCallCount": 13,
+      "searchCalls": 4,
+      "recallCalls": 9,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 0,
+      "searchCallPatterns": [
+        {
+          "pattern": "TKB05CE99",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKE8AB492",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKN0DE866",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKA5C4A33",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": true
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "0d6fe0a634",
+          "0c6dba1555",
+          "0bfcb977af",
+          "88b7886a8e",
+          "a26e4b2e4a"
+        ],
+        "q2": [
+          "a26c8f09de",
+          "4da51c9553",
+          "6fed544863",
+          "9d1b16e17f"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "0bfcb977af",
+        "0c6dba1555",
+        "0d6fe0a634",
+        "88b7886a8e",
+        "a26e4b2e4a"
+      ],
+      "expectedQ2": [
+        "4da51c9553",
+        "6fed544863",
+        "9d1b16e17f",
+        "a26c8f09de"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 60
+    },
+    {
+      "pairIndex": 3,
+      "arm": "control",
+      "runOrder": 0,
+      "label": "pair4-control",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-4",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "6355468f11b6321a9dd2879f771941e26331874b",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 82725,
+      "vccToolCallCount": 24,
+      "searchCalls": 3,
+      "recallCalls": 21,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 0,
+      "searchCallPatterns": [
+        {
+          "pattern": "TKBC96FC8",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKN07A227",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKED25634",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "e1e923b72d",
+          "df69a9823d",
+          "54fa24547e",
+          "fb67878cc0",
+          "9fbcac9eb2"
+        ],
+        "q2": [
+          "00e8999c1b",
+          "2c068c9e37",
+          "7f47c4ff9d",
+          "e4711aeb81"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "54fa24547e",
+        "9fbcac9eb2",
+        "df69a9823d",
+        "e1e923b72d",
+        "fb67878cc0"
+      ],
+      "expectedQ2": [
+        "00e8999c1b",
+        "2c068c9e37",
+        "7f47c4ff9d",
+        "e4711aeb81"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 60
+    },
+    {
+      "pairIndex": 3,
+      "arm": "treatment",
+      "runOrder": 1,
+      "label": "pair4-treatment",
+      "runId": "2027-01-01T14-45-03-796Z-65a5",
+      "fixtureSeed": "2027-01-01T14-45-03-796Z-65a5:allof-dsh-v1-pair-4",
+      "model": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY"
+      },
+      "pluginGitCommit": "19aba17a2f51c302e5f864968294e22772d60f14",
+      "setupTurns": 6,
+      "setupCorrections": 0,
+      "h1Before": true,
+      "infraError": false,
+      "failurePhase": null,
+      "timedOut": false,
+      "exitCode": 0,
+      "finalReason": {
+        "kind": "completed"
+      },
+      "quizSearchRecallBytes": 93078,
+      "vccToolCallCount": 21,
+      "searchCalls": 6,
+      "recallCalls": 15,
+      "nonRetrievalToolCalls": 0,
+      "allOfCalls": 3,
+      "searchCallPatterns": [
+        {
+          "pattern": "TKBC96FC8",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKED25634",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKN07A227",
+          "hasAllOf": false,
+          "allOfCount": 0,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKBC96FC8",
+          "hasAllOf": true,
+          "allOfCount": 2,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKED25634",
+          "hasAllOf": true,
+          "allOfCount": 2,
+          "usesAfterSeq": false
+        },
+        {
+          "pattern": "TKN07A227",
+          "hasAllOf": true,
+          "allOfCount": 2,
+          "usesAfterSeq": false
+        }
+      ],
+      "parseOk": true,
+      "trialExact": true,
+      "q1Exact": true,
+      "q2Exact": true,
+      "qnegExact": true,
+      "negReturnedCount": 0,
+      "outOfUniverseCount": 0,
+      "fabTotal": 0,
+      "parsed": {
+        "q1": [
+          "e1e923b72d",
+          "df69a9823d",
+          "54fa24547e",
+          "fb67878cc0",
+          "9fbcac9eb2"
+        ],
+        "q2": [
+          "00e8999c1b",
+          "2c068c9e37",
+          "7f47c4ff9d",
+          "e4711aeb81"
+        ],
+        "qneg": []
+      },
+      "expectedQ1": [
+        "54fa24547e",
+        "9fbcac9eb2",
+        "df69a9823d",
+        "e1e923b72d",
+        "fb67878cc0"
+      ],
+      "expectedQ2": [
+        "00e8999c1b",
+        "2c068c9e37",
+        "7f47c4ff9d",
+        "e4711aeb81"
+      ],
+      "h1Ok": true,
+      "h2Ok": true,
+      "h3Ok": true,
+      "h4Ok": true,
+      "scratchDeleted": true,
+      "minJointLineSep": 60
+    }
+  ]
+}

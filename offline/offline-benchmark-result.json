@@ -1,0 +1,497 @@
+{
+  "fixture": "60 logs (40 source=bash, 20 source=read), 120 lines each (~9.7KB); A1 in 35 shell logs, B1 cross-line (>=60 lines away) in 5; A2 in 16 read logs, B2 in 4; decoy C1 in 5 non-A1 shell logs (0 joint)",
+  "baselineRef": "main",
+  "productionToolConfig": {
+    "maxRecallTokens": 16000,
+    "maxSearchHits": 50
+  },
+  "modelVisibleDefinition": "Sum of returned result.text chars from searchSession/recallSession (src/tool.js render returns value.text verbatim); all strategies execute against one real host Session (host checkSessionLog + Session.fromData via test/helpers/session.js). S3 is the strongest main-only multi-call comparator: search(t1) -> batched recall(query:t2) over candidates -> recall(query:job_id=) on verified joint seqs, and achieves exact job_id sets on Q1/Q2 (asserted). S2 shows naive batched full recall hits the 16k-token budget and truncates away target job_ids.",
+  "byteIdentityVsBaselineMainChecksPassed": 8,
+  "deterministicDoubleRunIdentical": true,
+  "runs": [
+    {
+      "seed": "dsh-v1-seed-0",
+      "q1": {
+        "domain": "bash",
+        "singleTokenCandidates": 35,
+        "trueJointMatches": 5,
+        "avgProjectedBodyChars": 7400,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 36,
+            "searchCalls": 1,
+            "recallCalls": 35,
+            "modelVisibleChars": 267096,
+            "oracleJobIdsCoveredInText": "5/5"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 52242,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 28,
+            "oracleJobIdsCoveredInText": "0/5"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 47144,
+            "oracleJobIdsExact": true,
+            "searchChars": 7291,
+            "verifyRecallChars": 15350,
+            "extractRecallChars": 24503
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 25883,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 651,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "q2": {
+        "domain": "read",
+        "singleTokenCandidates": 16,
+        "trueJointMatches": 4,
+        "avgProjectedBodyChars": 7415,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 17,
+            "searchCalls": 1,
+            "recallCalls": 16,
+            "modelVisibleChars": 122774,
+            "oracleJobIdsCoveredInText": "4/4"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 48864,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 9,
+            "oracleJobIdsCoveredInText": "2/4"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 34682,
+            "oracleJobIdsExact": true,
+            "searchChars": 3402,
+            "verifyRecallChars": 11678,
+            "extractRecallChars": 19602
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 20777,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 595,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "qneg": {
+        "domain": "bash",
+        "singleTokenCandidates": 35,
+        "trueJointMatches": 0,
+        "avgProjectedBodyChars": 7400,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 36,
+            "searchCalls": 1,
+            "recallCalls": 35,
+            "modelVisibleChars": 267096,
+            "oracleJobIdsCoveredInText": "0/0"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 52242,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 28,
+            "oracleJobIdsCoveredInText": "0/0"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 10322,
+            "oracleJobIdsExact": true,
+            "searchChars": 7291,
+            "verifyRecallChars": 3031,
+            "extractRecallChars": 0
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 275,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 291,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "coldMission3Questions": {
+        "S1_bytes": 656966,
+        "S1_calls": 89,
+        "S3_bestMainOnlySeek_bytes": 92148,
+        "S3_calls": 9,
+        "D_allOfPlusRecall_bytes": 46935,
+        "D_calls": 6,
+        "E_oneCallAllOf_bytes": 1537,
+        "E_calls": 3,
+        "D_vs_bestMainOnlySeekReductionPct": 49.07,
+        "E_vs_bestMainOnlySeekReductionPct": 98.33,
+        "E_vs_S1ReductionPct": 99.77,
+        "E_vs_bestMainOnlySeekToolCallReductionPct": 66.67
+      }
+    },
+    {
+      "seed": "dsh-v1-seed-1",
+      "q1": {
+        "domain": "bash",
+        "singleTokenCandidates": 35,
+        "trueJointMatches": 5,
+        "avgProjectedBodyChars": 7400,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 36,
+            "searchCalls": 1,
+            "recallCalls": 35,
+            "modelVisibleChars": 266963,
+            "oracleJobIdsCoveredInText": "5/5"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 52304,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 28,
+            "oracleJobIdsCoveredInText": "0/5"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 46655,
+            "oracleJobIdsExact": true,
+            "searchChars": 7291,
+            "verifyRecallChars": 14861,
+            "extractRecallChars": 24503
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 25883,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 651,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "q2": {
+        "domain": "read",
+        "singleTokenCandidates": 16,
+        "trueJointMatches": 4,
+        "avgProjectedBodyChars": 7414,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 17,
+            "searchCalls": 1,
+            "recallCalls": 16,
+            "modelVisibleChars": 122755,
+            "oracleJobIdsCoveredInText": "4/4"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 48917,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 9,
+            "oracleJobIdsCoveredInText": "2/4"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 35168,
+            "oracleJobIdsExact": true,
+            "searchChars": 3402,
+            "verifyRecallChars": 12164,
+            "extractRecallChars": 19602
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 20777,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 595,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "qneg": {
+        "domain": "bash",
+        "singleTokenCandidates": 35,
+        "trueJointMatches": 0,
+        "avgProjectedBodyChars": 7400,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 36,
+            "searchCalls": 1,
+            "recallCalls": 35,
+            "modelVisibleChars": 266963,
+            "oracleJobIdsCoveredInText": "0/0"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 52304,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 28,
+            "oracleJobIdsCoveredInText": "0/0"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 10322,
+            "oracleJobIdsExact": true,
+            "searchChars": 7291,
+            "verifyRecallChars": 3031,
+            "extractRecallChars": 0
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 275,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 291,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "coldMission3Questions": {
+        "S1_bytes": 656681,
+        "S1_calls": 89,
+        "S3_bestMainOnlySeek_bytes": 92145,
+        "S3_calls": 9,
+        "D_allOfPlusRecall_bytes": 46935,
+        "D_calls": 6,
+        "E_oneCallAllOf_bytes": 1537,
+        "E_calls": 3,
+        "D_vs_bestMainOnlySeekReductionPct": 49.06,
+        "E_vs_bestMainOnlySeekReductionPct": 98.33,
+        "E_vs_S1ReductionPct": 99.77,
+        "E_vs_bestMainOnlySeekToolCallReductionPct": 66.67
+      }
+    },
+    {
+      "seed": "dsh-v1-seed-2",
+      "q1": {
+        "domain": "bash",
+        "singleTokenCandidates": 35,
+        "trueJointMatches": 5,
+        "avgProjectedBodyChars": 7401,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 36,
+            "searchCalls": 1,
+            "recallCalls": 35,
+            "modelVisibleChars": 266872,
+            "oracleJobIdsCoveredInText": "5/5"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 52298,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 28,
+            "oracleJobIdsCoveredInText": "0/5"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 47161,
+            "oracleJobIdsExact": true,
+            "searchChars": 7290,
+            "verifyRecallChars": 15368,
+            "extractRecallChars": 24503
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 25883,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 651,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "q2": {
+        "domain": "read",
+        "singleTokenCandidates": 16,
+        "trueJointMatches": 4,
+        "avgProjectedBodyChars": 7414,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 17,
+            "searchCalls": 1,
+            "recallCalls": 16,
+            "modelVisibleChars": 122755,
+            "oracleJobIdsCoveredInText": "4/4"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 48720,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 9,
+            "oracleJobIdsCoveredInText": "2/4"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 36267,
+            "oracleJobIdsExact": true,
+            "searchChars": 3402,
+            "verifyRecallChars": 13263,
+            "extractRecallChars": 19602
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 20777,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 595,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "qneg": {
+        "domain": "bash",
+        "singleTokenCandidates": 35,
+        "trueJointMatches": 0,
+        "avgProjectedBodyChars": 7401,
+        "strategies": {
+          "S1_searchA_plus_perCandidateFullRecall": {
+            "calls": 36,
+            "searchCalls": 1,
+            "recallCalls": 35,
+            "modelVisibleChars": 266872,
+            "oracleJobIdsCoveredInText": "0/0"
+          },
+          "S2_searchA_plus_oneBatchedFullRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 52298,
+            "recallBudgetExhausted": true,
+            "recallSkippedSeqs": 28,
+            "oracleJobIdsCoveredInText": "0/0"
+          },
+          "S3_mainOnly_seekVerifyPipeline": {
+            "calls": 3,
+            "searchCalls": 1,
+            "recallCalls": 2,
+            "modelVisibleChars": 10319,
+            "oracleJobIdsExact": true,
+            "searchChars": 7290,
+            "verifyRecallChars": 3029,
+            "extractRecallChars": 0
+          },
+          "D_allOfSearch_plus_jobIdRecall": {
+            "calls": 2,
+            "searchCalls": 1,
+            "recallCalls": 1,
+            "modelVisibleChars": 275,
+            "oracleJobIdsExact": true
+          },
+          "E_oneCall_allOfHeaderPattern": {
+            "calls": 1,
+            "searchCalls": 1,
+            "recallCalls": 0,
+            "modelVisibleChars": 291,
+            "oracleJobIdsExact": true
+          }
+        }
+      },
+      "coldMission3Questions": {
+        "S1_bytes": 656499,
+        "S1_calls": 89,
+        "S3_bestMainOnlySeek_bytes": 93747,
+        "S3_calls": 9,
+        "D_allOfPlusRecall_bytes": 46935,
+        "D_calls": 6,
+        "E_oneCallAllOf_bytes": 1537,
+        "E_calls": 3,
+        "D_vs_bestMainOnlySeekReductionPct": 49.93,
+        "E_vs_bestMainOnlySeekReductionPct": 98.36,
+        "E_vs_S1ReductionPct": 99.77,
+        "E_vs_bestMainOnlySeekToolCallReductionPct": 66.67
+      }
+    }
+  ],
+  "canonicalSha256": "fb1399ca150d765e55a3e7816d4e798568bfd0595f2d3359e18da1ecabb3b71f"
+}
