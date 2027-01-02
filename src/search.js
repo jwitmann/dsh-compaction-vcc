@@ -25,6 +25,10 @@ import { sessionEventAt, sessionEvents } from "./session-compat.js";
 export const DEFAULT_MAX_SEARCH_HITS = 50;
 /** Default cap on shown matching lines per hit event. */
 export const MAX_LINES_PER_HIT = 10;
+/** Maximum allowed `contextLines` value (surrounding lines per side of a shown match). */
+export const MAX_CONTEXT_LINES = 10;
+/** Hard cap on total rendered match + context lines per hit block when `contextLines` > 0. */
+const MAX_CONTEXT_LINES_PER_HIT = 30;
 /** Lines longer than this many chars render a match-centered window. */
 export const SEARCH_LONG_LINE_CHARS = 800;
 /** Characters of context before a long-line match's start in its window. */
@@ -111,6 +115,36 @@ export class InvalidSearchAllOfError extends Error {
   }
 }
 
+/** A `contextLines` option that is not an integer between 0 and `MAX_CONTEXT_LINES`. */
+export class InvalidSearchContextLinesError extends Error {
+  /**
+   * @param reason - short human-readable explanation of the rejected value.
+   */
+  constructor(reason) {
+    super(`invalid contextLines: ${reason}`);
+    this.reason = String(reason);
+  }
+}
+
+/** Validate optional `contextLines` (default 0) without mutating `options`. */
+function validateContextLines(value) {
+  if (value === undefined) return 0;
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > MAX_CONTEXT_LINES) {
+    throw new InvalidSearchContextLinesError(`must be an integer between 0 and ${MAX_CONTEXT_LINES} (default 0)`);
+  }
+  return value;
+}
+
+/** Format one non-matching neighbor context line under the shared sanitize/long-line rules. */
+function formatContextLine(line, index, flattenLineSeparators) {
+  const rawClean = sanitize(line);
+  const clean = flattenLineSeparators ? rawClean.replace(/[\u2028\u2029]/gu, " ") : rawClean;
+  if (clean.length > SEARCH_LONG_LINE_CHARS) {
+    return { line: index + 1, text: windowLongLine(clean, 0, 0) };
+  }
+  return { line: index + 1, text: clean };
+}
+
 /**
  * Validate and normalize `allOf` terms into lowercase literal substrings.
  * Checks array length before an indexed loop so huge sparse arrays cannot
@@ -189,18 +223,61 @@ function matchEventLines(lines, pattern, positionPattern, flattenLineSeparators 
   return matched;
 }
 
-/** Render one hit block (header + up to MAX_LINES_PER_HIT matching lines + inline cap note). */
-function renderHitBlock(seq, kind, matched) {
+/**
+ * Render one hit block (header + up to MAX_LINES_PER_HIT matching lines + inline cap note).
+ * With `contextLines > 0`, also builds a context-enriched block that adds up to `contextLines`
+ * surrounding NON-matching same-event lines around shown matches rendered with `  N- `
+ * (grep-style context separator vs `  N: ` for matches). Matching lines beyond `shown` are
+ * omitted from context rather than mislabeled `N-`; windows merge without duplicate lines
+ * and never cross event boundaries. Returns `matchOnlyText` alongside so budget checks
+ * always give match lines priority over context enrichment.
+ */
+function renderHitBlock(seq, kind, matched, lines, contextLines = 0, flattenLineSeparators = false) {
   const shown = matched.slice(0, MAX_LINES_PER_HIT);
   const more = matched.length - shown.length;
-  return {
-    shown,
-    text: [
-      `[seq ${seq}: ${kind}]`,
-      ...shown.map((match) => `  ${match.line}: ${match.text}`),
-      ...(more > 0 ? [`  ...(${more} more matching lines in this event)`] : [])
-    ].join("\n")
-  };
+  const matchOnlyText = [
+    `[seq ${seq}: ${kind}]`,
+    ...shown.map((match) => `  ${match.line}: ${match.text}`),
+    ...(more > 0 ? [`  ...(${more} more matching lines in this event)`] : [])
+  ].join("\n");
+  if (contextLines <= 0 || lines === undefined) {
+    return { shown, text: matchOnlyText, matchOnlyText };
+  }
+  const matchLineNos = new Set(matched.map((m) => m.line));
+  const byLine = new Map();
+  for (const match of shown) {
+    const center = match.line - 1;
+    const start = Math.max(0, center - contextLines);
+    const end = Math.min(lines.length - 1, center + contextLines);
+    for (let idx = start; idx <= end; idx += 1) {
+      const lineNo = idx + 1;
+      if (!matchLineNos.has(lineNo) && !byLine.has(lineNo)) {
+        byLine.set(lineNo, { ...formatContextLine(lines[idx], idx, flattenLineSeparators), isMatch: false });
+      }
+    }
+  }
+  for (const match of shown) {
+    byLine.set(match.line, { ...match, isMatch: true });
+  }
+  let ordered;
+  if (byLine.size > MAX_CONTEXT_LINES_PER_HIT) {
+    const centerLines = shown.map((match) => match.line);
+    const contextOnly = [...byLine.values()].filter((entry) => !entry.isMatch).sort((a, b) => {
+      const distA = Math.min(...centerLines.map((c) => Math.abs(c - a.line)));
+      const distB = Math.min(...centerLines.map((c) => Math.abs(c - b.line)));
+      return distA !== distB ? distA - distB : a.line - b.line;
+    });
+    const keep = new Set([...centerLines, ...contextOnly.slice(0, Math.max(0, MAX_CONTEXT_LINES_PER_HIT - centerLines.length)).map((e) => e.line)]);
+    ordered = [...byLine.values()].filter((entry) => keep.has(entry.line)).sort((a, b) => a.line - b.line);
+  } else {
+    ordered = [...byLine.values()].sort((a, b) => a.line - b.line);
+  }
+  const text = [
+    `[seq ${seq}: ${kind}]`,
+    ...ordered.map((entry) => entry.isMatch ? `  ${entry.line}: ${entry.text}` : `  ${entry.line}- ${entry.text}`),
+    ...(more > 0 ? [`  ...(${more} more matching lines in this event)`] : [])
+  ].join("\n");
+  return { shown, text, matchOnlyText };
 }
 
 const CUT_MARK = "...(truncated from search budget)";
@@ -262,7 +339,7 @@ function cutBodyToFit(header, fullBodyText, budget) {
  *   and body lines are indented `  N: `, so `m`-anchored line-start receipt/header
  *   regexes only match real receipts and headers. Unpaged lines stay unchanged.
  */
-function searchSessionPage(session, pattern, positionPattern, maxHits, maxTokens, afterSeq, throughSeq, allOfLower = []) {
+function searchSessionPage(session, pattern, positionPattern, maxHits, maxTokens, afterSeq, throughSeq, allOfLower = [], contextLines = 0) {
   const rawEvents = sessionEvents(session);
   const hasAllOf = allOfLower.length > 0;
   let logMaxSeq = 0;
@@ -316,21 +393,25 @@ function searchSessionPage(session, pattern, positionPattern, maxHits, maxTokens
     const matched = matchEventLines(lines, pattern, positionPattern, true);
     if (matched.length === 0) continue;
     totalMatches += 1;
-    const block = renderHitBlock(seq, kind, matched);
-    const blockCost = estimateEntryTokens(block.text);
-    const fitsWhole = hits.length < maxHits && budget > 0 && blockCost <= budget;
+    const block = renderHitBlock(seq, kind, matched, lines, contextLines, true);
+    const matchCost = estimateEntryTokens(block.matchOnlyText);
+    const fitsWhole = hits.length < maxHits && budget > 0 && matchCost <= budget;
     if (fitsWhole) {
-      hits.push({ seq, kind, text: block.text });
-      budget -= blockCost;
+      // Context lines ride along whole-block only when they also fit remaining budget;
+      // matching lines never lose budget or block admission to context lines.
+      const enrichedCost = estimateEntryTokens(block.text);
+      const text = enrichedCost <= budget ? block.text : block.matchOnlyText;
+      hits.push({ seq, kind, text });
+      budget -= enrichedCost <= budget ? enrichedCost : matchCost;
       if (block.shown.some((m) => m.windowed)) windowedShown = true;
       continue;
     }
-    const headerEnd = block.text.indexOf("\n") + 1;
-    const header = block.text.slice(0, headerEnd);
+    const headerEnd = block.matchOnlyText.indexOf("\n") + 1;
+    const header = block.matchOnlyText.slice(0, headerEnd);
     if (hits.length === 0 && hits.length < maxHits && budget > 0 && estimateEntryTokens(header) <= budget) {
       // Lone block bigger than the whole page budget: emit header-preserving cut
       // once and name its seq so walk still advances and terminates cleanly.
-      const cutText = cutBodyToFit(header, block.text, budget);
+      const cutText = cutBodyToFit(header, block.matchOnlyText, budget);
       hits.push({ seq, kind, text: cutText });
       cutSeq = seq;
       budget = 0;
@@ -397,11 +478,12 @@ function searchSessionPage(session, pattern, positionPattern, maxHits, maxTokens
  * @param session - session-shaped value exposing `snapshotEvents`/`events`.
  * @param patternSource - raw keyword or regex string.
  * @param config - `{ maxSearchHits, maxRecallTokens }`.
- * @param options - optional `{ afterSeq?: number, throughSeq?: number, allOf?: string[] }` cursor and cross-line literal conjunction options (or null). `allOf` alone does NOT trigger paged mode.
+ * @param options - optional `{ afterSeq?: number, throughSeq?: number, allOf?: string[], contextLines?: number }` cursor, conjunction, and surrounding-line context options (or null). `allOf` or `contextLines` alone does NOT trigger paged mode.
  * @returns unpaged `{ pattern, totalMatches, hits, omitted, truncated, tokens, text }`, plus `throughSeq` and optional `nextAfterSeq` in paged mode.
  * @throws InvalidSearchPatternError when `patternSource` is empty or invalid regex.
  * @throws InvalidSearchCursorError when a provided `afterSeq`/`throughSeq` is not a non-negative safe integer.
  * @throws InvalidSearchAllOfError when a provided `allOf` is not 1-8 non-whitespace strings of 1-500 chars.
+ * @throws InvalidSearchContextLinesError when a provided `contextLines` is not an integer between 0 and MAX_CONTEXT_LINES.
  */
 export function searchSession(session, patternSource, config, options) {
   const pattern = compileSearchPattern(patternSource);
@@ -412,6 +494,8 @@ export function searchSession(session, patternSource, config, options) {
   const rawAllOf = Object.hasOwn(opts, "allOf") ? opts.allOf : undefined;
   const allOfLower = rawAllOf !== undefined ? validateAllOf(rawAllOf) : [];
   const hasAllOf = allOfLower.length > 0;
+  const rawContextLines = Object.hasOwn(opts, "contextLines") ? opts.contextLines : undefined;
+  const contextLines = validateContextLines(rawContextLines);
   const paged = rawAfter !== undefined || rawThrough !== undefined;
   if (paged) {
     if (rawAfter !== undefined && (typeof rawAfter !== "number" || !Number.isSafeInteger(rawAfter) || rawAfter < 0)) {
@@ -421,7 +505,7 @@ export function searchSession(session, patternSource, config, options) {
       throw new InvalidSearchCursorError(rawThrough, "throughSeq");
     }
     const afterSeq = rawAfter === undefined ? 0 : rawAfter;
-    return searchSessionPage(session, pattern, new RegExp(pattern.source, "iu"), config.maxSearchHits, config.maxRecallTokens, afterSeq, rawThrough, allOfLower);
+    return searchSessionPage(session, pattern, new RegExp(pattern.source, "iu"), config.maxSearchHits, config.maxRecallTokens, afterSeq, rawThrough, allOfLower, contextLines);
   }
   const maxHits = config.maxSearchHits;
   const maxTokens = config.maxRecallTokens;
@@ -440,7 +524,8 @@ export function searchSession(session, patternSource, config, options) {
       const lowerBody = body.toLowerCase();
       if (!allOfLower.every((term) => lowerBody.includes(term))) continue;
     }
-    const matched = matchEventLines(body.split("\n"), pattern, positionPattern);
+    const lines = body.split("\n");
+    const matched = matchEventLines(lines, pattern, positionPattern);
     if (matched.length === 0) continue;
     totalMatches += 1;
     if (hits.length >= maxHits || budget <= 0) {
@@ -448,8 +533,9 @@ export function searchSession(session, patternSource, config, options) {
       continue;
     }
     const kind = message !== null ? message.role : event.type;
-    const { shown, text: block } = renderHitBlock(seq, kind, matched);
-    const kept = truncateTokens(block, budget, "search budget");
+    const { shown, text: block, matchOnlyText } = renderHitBlock(seq, kind, matched, lines, contextLines, false);
+    let kept = truncateTokens(block, budget, "search budget");
+    if (contextLines > 0 && kept.truncated) kept = truncateTokens(matchOnlyText, budget, "search budget");
     budget -= estimateEntryTokens(kept.text);
     if (kept.truncated) truncated = true;
     if (shown.some((match) => match.windowed)) windowedShown = true;

@@ -7,6 +7,8 @@
 export declare const DEFAULT_MAX_SEARCH_HITS: number;
 /** Default cap on shown matching lines per hit event. */
 export declare const MAX_LINES_PER_HIT: number;
+/** Maximum allowed `contextLines` value. */
+export declare const MAX_CONTEXT_LINES: number;
 /** Lines longer than this many chars render a match-centered window. */
 export declare const SEARCH_LONG_LINE_CHARS: number;
 
@@ -28,7 +30,13 @@ export declare class InvalidSearchAllOfError extends Error {
     constructor(reason: string);
 }
 
-/** Optional cursor paging options for {@link searchSession}. */
+/** A `contextLines` option that is not an integer between 0 and `MAX_CONTEXT_LINES`. */
+export declare class InvalidSearchContextLinesError extends Error {
+    readonly reason: string;
+    constructor(reason: string);
+}
+
+/** Optional cursor paging and display options for {@link searchSession}. */
 export interface SearchOptions {
     /** Exclusive non-negative safe integer seq lower bound (defaults to 0 in paged mode). */
     afterSeq?: number;
@@ -42,6 +50,13 @@ export interface SearchOptions {
      * enable cursor paging.
      */
     allOf?: string[];
+    /**
+     * Optional integer 0-10 (default 0) number of surrounding non-matching same-event
+     * lines included around shown matches. Context lines use `N- ` prefix vs `N: ` for
+     * matches, merge overlapping windows, and never cross event boundaries.
+     * Omitted or 0 is byte-identical to baseline; does not enable paging alone.
+     */
+    contextLines?: number;
 }
 
 /** One search hit: the durable seq, its kind, and the rendered matched lines. */
