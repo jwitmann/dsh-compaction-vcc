@@ -1,0 +1,30 @@
+{
+  "label": "before",
+  "gitCommit": "98dcf0306b59a9db8a02ffcd6e457d5040aae02d",
+  "configUsed": "stock tool-recall defaults { maxRecallTokens: 16000, maxSearchHits: 50 }",
+  "corpusSessionCount": 150,
+  "corpusSessionIdsSha256": "532def0b493f54ca454961f41292df2b507176c1076edf26917968bcaadd8eea",
+  "queriesEvaluated": 22,
+  "realHistoricalPatternsFoundInSample": 14,
+  "validQueryRuns": 3300,
+  "byteIdentityOmittedAndExplicit0VsBaseline": "3300/3300",
+  "nonEmptyCalls": 1456,
+  "nonEmptyTokens": {
+    "medianBaseline": 907,
+    "medianCtx2": 907,
+    "medianCtx4": 907,
+    "medianAddedCtx2": 0,
+    "meanAddedCtx2": 0
+  },
+  "realHistoricalSearchPatternsOnly": {
+    "nonEmptyCalls": 489,
+    "medianTokensBaseline": 484,
+    "medianTokensCtx2": 484,
+    "medianAddedTokensCtx2": 0
+  },
+  "medianOneEventRecallTokensForContext": 5062,
+  "pagedCursorWalkChecks": {
+    "walksChecked": 60,
+    "mismatches": 0
+  }
+}

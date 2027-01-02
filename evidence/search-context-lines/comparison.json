@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "98dcf0306b59a9db8a02ffcd6e457d5040aae02d",
+  "candidateCommit": "43439fc177d6cefb078407ba2329861358f6e920",
+  "configUsed": "stock tool-recall defaults { maxRecallTokens: 16000, maxSearchHits: 50 }",
+  "corpusSessionIdsSha256": "532def0b493f54ca454961f41292df2b507176c1076edf26917968bcaadd8eea",
+  "identicalCorpusVerified": true,
+  "validQueryRuns": 3300,
+  "byteIdentitySummary": {
+    "byteIdentityOmittedAndExplicit0VsBaseline": "3300/3300"
+  },
+  "nonEmptyTokens": {
+    "medianBaseline": 907,
+    "medianCtx2": 1599,
+    "medianCtx4": 1996,
+    "medianAddedCtx2": 568,
+    "meanAddedCtx2": 1269.4
+  },
+  "realHistoricalSearchPatternsOnly": {
+    "nonEmptyCalls": 489,
+    "medianTokensBaseline": 484,
+    "medianTokensCtx2": 807,
+    "medianAddedTokensCtx2": 268
+  },
+  "medianOneEventRecallTokensForContext": 5062,
+  "pagedChecks": {
+    "pagedCursorWalkChecks": {
+      "walksChecked": 60,
+      "mismatches": 0
+    }
+  }
+}
