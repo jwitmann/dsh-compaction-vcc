@@ -1,0 +1,38 @@
+{
+  "baselineCommit": "2472f73c47f357c73d62b36850e90c517302d9a6",
+  "candidateCommit": "708ae129c5727e4b4724247b9c6e4a39cf6d6467",
+  "stockConfigDiffVsResolveConfigEmpty": {},
+  "identicalCorpusAndSelectionVerified": true,
+  "perToolResultBudget256": {
+    "blocksScanned": 37303,
+    "overBudgetBlocks": 16870,
+    "underBudgetBlocksChecked": 20433,
+    "passthroughFailuresBefore": 0,
+    "passthroughFailuresAfter": 0,
+    "overBudgetExceedingBudgetBefore": 15551,
+    "overBudgetExceedingBudgetAfter": 0,
+    "meanOverBudgetTokensBefore": 276.53,
+    "meanOverBudgetTokensAfter": 249.64,
+    "maxOverBudgetTokensBefore": 283,
+    "maxOverBudgetTokensAfter": 256,
+    "meanTokensSavedPerOverBudgetResult": 26.89,
+    "loneSurrogateOutputsBefore": 0,
+    "loneSurrogateOutputsAfter": 0
+  },
+  "compileRegionStockDefaults60Sessions": {
+    "sessionsCompiled": 60,
+    "totalCompiledNodes": 3635,
+    "meanStatsTokensBefore": 21529.13,
+    "meanStatsTokensAfter": 21171,
+    "meanStatsTokensDelta": -358.13,
+    "meanResultBodyTokensBefore": 4723.62,
+    "meanResultBodyTokensAfter": 4362.23,
+    "meanResultBodyTokensDelta": -361.39,
+    "cappedCountBefore": 0,
+    "cappedCountAfter": 0
+  },
+  "informationalTimingNotAsserted": {
+    "microBenchmark1000CallsMedianMsBefore": 327.73,
+    "microBenchmark1000CallsMedianMsAfter": 172.37
+  }
+}

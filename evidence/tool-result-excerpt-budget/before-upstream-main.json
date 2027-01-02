@@ -1,0 +1,466 @@
+{
+  "summary": {
+    "label": "baseline-upstream-main",
+    "compilerPath": "/home/jerome/dsh-compaction-vcc/src/compiler.js",
+    "gitCommit": "2472f73c47f357c73d62b36850e90c517302d9a6",
+    "excludedRunningDriverSession": true,
+    "stockConfigDiffVsResolveConfigEmpty": {},
+    "sessionSelectionErrorCount": 0,
+    "part1ToolResults": {
+      "budget": 256,
+      "toolResultBlocksScanned": 37303,
+      "underBudgetBlocksChecked": 20433,
+      "passthroughFailures": 0,
+      "overBudgetBlocks": 16870,
+      "overBudgetExceedingBudget": 15551,
+      "adjacentTripleSeamCount": 16870,
+      "ownSeqElidedMarkerExactOne": 16853,
+      "loneSurrogateOutputs": 0,
+      "sumOutTokens": 4665113,
+      "maxOutTokens": 283,
+      "meanOverBudgetOutTokens": 276.53
+    },
+    "part2CompileRegion": {
+      "sessionsCompiled": 60,
+      "totalCompiledNodes": 3635,
+      "meanStatsTokens": 21529.13,
+      "meanResultBodyTokens": 4723.62,
+      "cappedCount": 0
+    },
+    "microBenchmark1000Calls": {
+      "sampleCount": 1000,
+      "warmupRounds": 3,
+      "measuredRounds": 5,
+      "medianMs": 327.73,
+      "allRoundsMs": [
+        326.24,
+        326.64,
+        327.73,
+        329.77,
+        349.86
+      ]
+    }
+  },
+  "sessionCompiles": [
+    {
+      "nodesCompiled": 312,
+      "statsTokens": 56958,
+      "capped": false,
+      "resultEntries": 173,
+      "resultBodyTokens": 34074
+    },
+    {
+      "nodesCompiled": 147,
+      "statsTokens": 22715,
+      "capped": false,
+      "resultEntries": 68,
+      "resultBodyTokens": 8727
+    },
+    {
+      "nodesCompiled": 118,
+      "statsTokens": 31803,
+      "capped": false,
+      "resultEntries": 61,
+      "resultBodyTokens": 7729
+    },
+    {
+      "nodesCompiled": 5,
+      "statsTokens": 8680,
+      "capped": false,
+      "resultEntries": 3,
+      "resultBodyTokens": 809
+    },
+    {
+      "nodesCompiled": 18,
+      "statsTokens": 10323,
+      "capped": false,
+      "resultEntries": 9,
+      "resultBodyTokens": 2204
+    },
+    {
+      "nodesCompiled": 6,
+      "statsTokens": 6970,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 6
+    },
+    {
+      "nodesCompiled": 5,
+      "statsTokens": 2365,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 279
+    },
+    {
+      "nodesCompiled": 8,
+      "statsTokens": 6153,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 272
+    },
+    {
+      "nodesCompiled": 7,
+      "statsTokens": 5920,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 283
+    },
+    {
+      "nodesCompiled": 8,
+      "statsTokens": 6028,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 283
+    },
+    {
+      "nodesCompiled": 79,
+      "statsTokens": 15325,
+      "capped": false,
+      "resultEntries": 32,
+      "resultBodyTokens": 4096
+    },
+    {
+      "nodesCompiled": 9,
+      "statsTokens": 7940,
+      "capped": false,
+      "resultEntries": 4,
+      "resultBodyTokens": 829
+    },
+    {
+      "nodesCompiled": 22,
+      "statsTokens": 10063,
+      "capped": false,
+      "resultEntries": 13,
+      "resultBodyTokens": 2607
+    },
+    {
+      "nodesCompiled": 6,
+      "statsTokens": 6972,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 179
+    },
+    {
+      "nodesCompiled": 6,
+      "statsTokens": 7064,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 283
+    },
+    {
+      "nodesCompiled": 108,
+      "statsTokens": 19056,
+      "capped": false,
+      "resultEntries": 49,
+      "resultBodyTokens": 8073
+    },
+    {
+      "nodesCompiled": 8,
+      "statsTokens": 1039,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 283
+    },
+    {
+      "nodesCompiled": 53,
+      "statsTokens": 8186,
+      "capped": false,
+      "resultEntries": 23,
+      "resultBodyTokens": 4554
+    },
+    {
+      "nodesCompiled": 17,
+      "statsTokens": 1908,
+      "capped": false,
+      "resultEntries": 6,
+      "resultBodyTokens": 1131
+    },
+    {
+      "nodesCompiled": 107,
+      "statsTokens": 53305,
+      "capped": false,
+      "resultEntries": 48,
+      "resultBodyTokens": 6555
+    },
+    {
+      "nodesCompiled": 11,
+      "statsTokens": 2513,
+      "capped": false,
+      "resultEntries": 5,
+      "resultBodyTokens": 1349
+    },
+    {
+      "nodesCompiled": 118,
+      "statsTokens": 106075,
+      "capped": false,
+      "resultEntries": 70,
+      "resultBodyTokens": 8222
+    },
+    {
+      "nodesCompiled": 295,
+      "statsTokens": 50863,
+      "capped": false,
+      "resultEntries": 133,
+      "resultBodyTokens": 24576
+    },
+    {
+      "nodesCompiled": 7,
+      "statsTokens": 1613,
+      "capped": false,
+      "resultEntries": 2,
+      "resultBodyTokens": 563
+    },
+    {
+      "nodesCompiled": 175,
+      "statsTokens": 109750,
+      "capped": false,
+      "resultEntries": 82,
+      "resultBodyTokens": 13737
+    },
+    {
+      "nodesCompiled": 22,
+      "statsTokens": 4384,
+      "capped": false,
+      "resultEntries": 11,
+      "resultBodyTokens": 2587
+    },
+    {
+      "nodesCompiled": 208,
+      "statsTokens": 39436,
+      "capped": false,
+      "resultEntries": 102,
+      "resultBodyTokens": 16944
+    },
+    {
+      "nodesCompiled": 115,
+      "statsTokens": 12650,
+      "capped": false,
+      "resultEntries": 58,
+      "resultBodyTokens": 7523
+    },
+    {
+      "nodesCompiled": 15,
+      "statsTokens": 3210,
+      "capped": false,
+      "resultEntries": 6,
+      "resultBodyTokens": 1593
+    },
+    {
+      "nodesCompiled": 26,
+      "statsTokens": 9288,
+      "capped": false,
+      "resultEntries": 17,
+      "resultBodyTokens": 3678
+    },
+    {
+      "nodesCompiled": 108,
+      "statsTokens": 18025,
+      "capped": false,
+      "resultEntries": 38,
+      "resultBodyTokens": 6306
+    },
+    {
+      "nodesCompiled": 18,
+      "statsTokens": 4126,
+      "capped": false,
+      "resultEntries": 5,
+      "resultBodyTokens": 1311
+    },
+    {
+      "nodesCompiled": 14,
+      "statsTokens": 7104,
+      "capped": false,
+      "resultEntries": 7,
+      "resultBodyTokens": 1256
+    },
+    {
+      "nodesCompiled": 18,
+      "statsTokens": 7953,
+      "capped": false,
+      "resultEntries": 10,
+      "resultBodyTokens": 1859
+    },
+    {
+      "nodesCompiled": 13,
+      "statsTokens": 1928,
+      "capped": false,
+      "resultEntries": 5,
+      "resultBodyTokens": 1271
+    },
+    {
+      "nodesCompiled": 12,
+      "statsTokens": 2284,
+      "capped": false,
+      "resultEntries": 6,
+      "resultBodyTokens": 1585
+    },
+    {
+      "nodesCompiled": 485,
+      "statsTokens": 57632,
+      "capped": false,
+      "resultEntries": 265,
+      "resultBodyTokens": 27158
+    },
+    {
+      "nodesCompiled": 52,
+      "statsTokens": 10456,
+      "capped": false,
+      "resultEntries": 29,
+      "resultBodyTokens": 6733
+    },
+    {
+      "nodesCompiled": 18,
+      "statsTokens": 6255,
+      "capped": false,
+      "resultEntries": 12,
+      "resultBodyTokens": 2610
+    },
+    {
+      "nodesCompiled": 24,
+      "statsTokens": 9320,
+      "capped": false,
+      "resultEntries": 14,
+      "resultBodyTokens": 2950
+    },
+    {
+      "nodesCompiled": 21,
+      "statsTokens": 13795,
+      "capped": false,
+      "resultEntries": 10,
+      "resultBodyTokens": 1494
+    },
+    {
+      "nodesCompiled": 27,
+      "statsTokens": 5566,
+      "capped": false,
+      "resultEntries": 13,
+      "resultBodyTokens": 3097
+    },
+    {
+      "nodesCompiled": 25,
+      "statsTokens": 4665,
+      "capped": false,
+      "resultEntries": 14,
+      "resultBodyTokens": 2616
+    },
+    {
+      "nodesCompiled": 119,
+      "statsTokens": 40715,
+      "capped": false,
+      "resultEntries": 68,
+      "resultBodyTokens": 7202
+    },
+    {
+      "nodesCompiled": 19,
+      "statsTokens": 13054,
+      "capped": false,
+      "resultEntries": 11,
+      "resultBodyTokens": 2267
+    },
+    {
+      "nodesCompiled": 5,
+      "statsTokens": 77999,
+      "capped": false,
+      "resultEntries": 3,
+      "resultBodyTokens": 177
+    },
+    {
+      "nodesCompiled": 70,
+      "statsTokens": 12188,
+      "capped": false,
+      "resultEntries": 42,
+      "resultBodyTokens": 7125
+    },
+    {
+      "nodesCompiled": 127,
+      "statsTokens": 59863,
+      "capped": false,
+      "resultEntries": 71,
+      "resultBodyTokens": 11693
+    },
+    {
+      "nodesCompiled": 52,
+      "statsTokens": 14258,
+      "capped": false,
+      "resultEntries": 34,
+      "resultBodyTokens": 7462
+    },
+    {
+      "nodesCompiled": 20,
+      "statsTokens": 12431,
+      "capped": false,
+      "resultEntries": 11,
+      "resultBodyTokens": 2209
+    },
+    {
+      "nodesCompiled": 223,
+      "statsTokens": 97085,
+      "capped": false,
+      "resultEntries": 111,
+      "resultBodyTokens": 14096
+    },
+    {
+      "nodesCompiled": 19,
+      "statsTokens": 8395,
+      "capped": false,
+      "resultEntries": 9,
+      "resultBodyTokens": 2049
+    },
+    {
+      "nodesCompiled": 25,
+      "statsTokens": 11705,
+      "capped": false,
+      "resultEntries": 9,
+      "resultBodyTokens": 1842
+    },
+    {
+      "nodesCompiled": 5,
+      "statsTokens": 772,
+      "capped": false,
+      "resultEntries": 0,
+      "resultBodyTokens": 0
+    },
+    {
+      "nodesCompiled": 21,
+      "statsTokens": 17299,
+      "capped": false,
+      "resultEntries": 9,
+      "resultBodyTokens": 1303
+    },
+    {
+      "nodesCompiled": 4,
+      "statsTokens": 6714,
+      "capped": false,
+      "resultEntries": 0,
+      "resultBodyTokens": 0
+    },
+    {
+      "nodesCompiled": 5,
+      "statsTokens": 817,
+      "capped": false,
+      "resultEntries": 0,
+      "resultBodyTokens": 0
+    },
+    {
+      "nodesCompiled": 5,
+      "statsTokens": 5851,
+      "capped": false,
+      "resultEntries": 0,
+      "resultBodyTokens": 0
+    },
+    {
+      "nodesCompiled": 6,
+      "statsTokens": 7136,
+      "capped": false,
+      "resultEntries": 1,
+      "resultBodyTokens": 10
+    },
+    {
+      "nodesCompiled": 34,
+      "statsTokens": 127802,
+      "capped": false,
+      "resultEntries": 14,
+      "resultBodyTokens": 1708
+    }
+  ]
+}
