@@ -1465,8 +1465,9 @@ export function stripPriorCheckpointFraming(content) {
  * @param headerLine - optional first line summarizing the compiled region.
  * @param introLine - optional first line summarizing the compaction itself.
  * @param footerLine - optional tail line reporting the verbatim retention.
- * @param guide - optional leading guide line; defaults to `RECALL_GUIDE`.
- *   Pass `null` or `""` to omit when the agent cannot call recall/search tools.
+ * @param guide - pass `null` to omit when the agent cannot call recall/search tools;
+ *   omitted/`undefined` keeps the default `RECALL_GUIDE`. Only omission and the
+ *   default guide are stripped on the next round, not arbitrary custom strings.
  * @returns plain text content blocks.
  */
 export function frameCheckpoint(entries, headerLine, introLine, footerLine, guide) {

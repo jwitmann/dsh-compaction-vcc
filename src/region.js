@@ -334,7 +334,7 @@ export function prepareCompaction(dependencies, session, selection) {
  * guarantee: a checkpoint that would not reduce the surface is rejected.
  * @param dependencies - conversation meter and the compile hook.
  * @param prepared - priced selection snapshot.
- * @param agent - agent owning the session; passed to compile and scoped recall/search visibility lookup.
+ * @param agent - agent owning the session; used for scoped recall/search visibility lookup.
  * @param compactionId - owning transaction identity for checkpoint provenance.
  * @param sourceCommandId - initiating manual command, when present.
  * @param signal - optional cancellation signal.

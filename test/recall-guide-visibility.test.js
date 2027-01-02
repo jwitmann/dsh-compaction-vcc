@@ -148,7 +148,8 @@ test("only one of recall/search visible also omits guide and names the hidden to
   const text = checkpointText(session, result);
   assert.ok(!text.includes(RECALL_GUIDE), "guide requires both recall and search to be visible");
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /recall/);
+  assert.match(warnings[0], /compaction-vcc: recall not visible/);
+  assert.ok(!warnings[0].includes("recall and search"));
 });
 
 test("a throwing logger never flips recallToolsAvailable visibility result", () => {
@@ -214,7 +215,8 @@ test("cap-hit notice omits recall pointer when recall/search are hidden and stri
 
   const hidden = await runCapped(true);
   assert.ok(hidden.text.includes("上下文已接近上限"), "cap notice still reports dropped entries");
-  assert.ok(!hidden.text.includes("上下文已接近上限") || !hidden.text.split("上下文已接近上限")[1].slice(0, 160).includes("`recall`"), "cap notice must not point hidden-tool agents at recall");
+  assert.match(hidden.text, /⚠️ \*\*上下文已接近上限[^\n]*建议尽快开新对话。/);
+  assert.ok(!hidden.text.includes("`recall`"), "hidden-tool checkpoint must not mention recall in cap notice");
   assert.ok(!hidden.text.includes(RECALL_GUIDE));
   const hiddenStripped = stripPriorCheckpointFraming(hidden.content).map((b) => b.text).join("\n");
   assert.ok(!hiddenStripped.includes("上下文已接近上限"), "guide-less cap notice strips cleanly on next round");
